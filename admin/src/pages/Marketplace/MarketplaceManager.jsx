@@ -88,22 +88,24 @@ const MarketplaceManager = () => {
         </div>
       )}
 
-      <div className="glass flex flex-wrap gap-2 rounded-[24px] p-3 shadow-lg">
+      <div aria-label="Mục quản lý cửa hàng" role="group" className="glass grid grid-cols-2 gap-2 rounded-2xl p-2 sm:flex sm:flex-wrap sm:p-3">
         {tabs.map((tab) => (
           <button
             key={tab.key}
+            type="button"
+            aria-pressed={activeTab === tab.key}
             onClick={() => {
               setActiveTab(tab.key);
               setError('');
               setNotice('');
             }}
-            className={`inline-flex items-center gap-3 rounded-xl px-5 py-3 text-sm font-bold transition-all duration-300 ${
+            className={`inline-flex min-h-11 min-w-0 items-center gap-2 rounded-xl px-2 py-2 text-left text-sm font-bold transition-colors sm:gap-3 sm:px-4 ${
               activeTab === tab.key
-                ? 'z-10 scale-105 border-transparent bg-primary text-white shadow-lg glow'
+                ? 'border border-transparent bg-primary text-white'
                 : 'border border-white/5 bg-white/5 text-white/50 hover:bg-white/10 hover:text-white/80'
             }`}
           >
-            <tab.icon className={`h-5 w-5 ${activeTab === tab.key ? 'text-white' : 'text-white/40'}`} />
+            <tab.icon aria-hidden="true" className={`size-4 shrink-0 sm:size-5 ${activeTab === tab.key ? 'text-white' : 'text-white/40'}`} />
             {tab.label}
           </button>
         ))}

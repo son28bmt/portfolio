@@ -1,4 +1,5 @@
 const sanitizeHtml = require('sanitize-html');
+const richTextStyles = require('./richTextStyles');
 
 const allowedIframeHostnames = [
   'youtube.com',
@@ -27,6 +28,8 @@ const hasAllowedAbsoluteScheme = (value, schemes) => {
   }
 };
 
+const isAllowedSiteLink = (value) => /^(?:\/(?!\/)|#)/.test(value) && !/[\\\u0000-\u0020]/.test(value);
+
 const sanitizeGuideHtml = (html) => sanitizeHtml(String(html || ''), {
   allowedTags: [
     'h1', 'h2', 'h3', 'h4', 'p', 'br', 'hr', 'strong', 'em', 'u', 's',
@@ -42,9 +45,7 @@ const sanitizeGuideHtml = (html) => sanitizeHtml(String(html || ''), {
   allowedClasses: {
     '*': [/^ql-/, /^cms-image$/],
   },
-  allowedStyles: {
-    '*': { 'text-align': [/^(left|center|right|justify)$/] },
-  },
+  allowedStyles: richTextStyles,
   allowedSchemes: ['http', 'https', 'mailto'],
   allowedSchemesByTag: {
     a: ['http', 'https', 'mailto'],
@@ -55,7 +56,7 @@ const sanitizeGuideHtml = (html) => sanitizeHtml(String(html || ''), {
   transformTags: {
     a: (tagName, attribs) => {
       const nextAttribs = { ...attribs, rel: 'noopener noreferrer' };
-      if (nextAttribs.href && !hasAllowedAbsoluteScheme(nextAttribs.href, ['http:', 'https:', 'mailto:'])) {
+      if (nextAttribs.href && !isAllowedSiteLink(nextAttribs.href) && !hasAllowedAbsoluteScheme(nextAttribs.href, ['http:', 'https:', 'mailto:'])) {
         delete nextAttribs.href;
       }
       if (nextAttribs.target !== '_blank') delete nextAttribs.target;

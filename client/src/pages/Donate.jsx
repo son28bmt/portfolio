@@ -478,7 +478,7 @@ const Donate = () => {
                   placeholder="Nhập số tiền bạn muốn ủng hộ"
                   className="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-primary"
                   min={1000}
-                  step={1000}
+                  step={1}
                   required
                 />
                 <div className="flex flex-wrap gap-2 pt-1">
@@ -536,7 +536,7 @@ const Donate = () => {
                     onChange={(e) => setForm((prev) => ({ ...prev, amount: e.target.value }))}
                     placeholder="Nhập số tiền mới"
                     min={1000}
-                    step={1000}
+                    step={1}
                     className="bg-black/20 border border-white/10 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-primary"
                   />
                   <button

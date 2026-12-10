@@ -14,6 +14,120 @@ body {
   margin: 0;
 }
 
+.admin-shell {
+  display: flex;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--background);
+  color: white;
+  color-scheme: dark;
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
+
+.admin-header {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-height: calc(3.5rem + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 1rem 0;
+}
+
+.admin-sidebar {
+  padding-top: max(1rem, env(safe-area-inset-top));
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+.admin-main {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  overflow-wrap: anywhere;
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+.admin-main-chat {
+  overflow: hidden;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.admin-main :is(input, select, textarea, img, video, iframe) { max-width: 100%; }
+
+@media (min-width: 1024px) {
+  .admin-header { min-height: 4rem; padding-inline: 2rem; }
+  .admin-main:not(.admin-main-chat) { padding-bottom: 2rem; }
+}
+
+@media (max-width: 639px) {
+  .admin-main :is(input:not([type="checkbox"], [type="radio"]), select, textarea, .ProseMirror),
+  .admin-login input {
+    font-size: 16px;
+  }
+}
+
+@media (min-width: 768px) and (hover: hover) {
+  .admin-record-actions { opacity: 0; }
+  .admin-records tr:hover .admin-record-actions,
+  .admin-records tr:focus-within .admin-record-actions { opacity: 1; }
+}
+
+@media (max-width: 767px) {
+  .admin-records {
+    position: relative;
+    display: block;
+  }
+
+  .admin-records thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .admin-records tbody { display: block; }
+
+  .admin-records tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem 1rem;
+    min-width: 0;
+    padding: 1rem;
+  }
+
+  .admin-records tbody tr + tr { border-top: 1px solid rgba(255, 255, 255, .1); }
+
+  .admin-records tbody td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    text-align: start;
+    white-space: normal;
+  }
+
+  .admin-records td::before {
+    display: block;
+    margin-bottom: .25rem;
+    color: #a9a3ad;
+    font-size: .72rem;
+    font-weight: 600;
+    content: attr(data-label);
+    content: attr(data-label) / "";
+  }
+
+  .admin-records td[data-mobile-wide],
+  .admin-records td[colspan] { grid-column: 1 / -1; }
+
+  .admin-records td[colspan] { padding-block: 1rem; text-align: center; }
+  .admin-records td[colspan]::before { content: none; }
+  .admin-records td:last-child > .flex { flex-wrap: wrap; justify-content: flex-start; }
+  .admin-records td :is(button, a) { min-height: 2.75rem; }
+  .admin-records td:last-child :is(button, a) { min-width: 2.75rem; }
+}
+
 select {
   color-scheme: dark;
 }
@@ -51,6 +165,8 @@ select option:checked {
 .rich-preview img { max-width: 100%; border-radius: .5rem; }
 .rich-preview iframe { width: 100%; min-height: 360px; border: 0; border-radius: .5rem; }
 .rich-preview blockquote { border-left: 3px solid #9d00ff; padding-left: 1rem; }
+
+.rich-preview table { display: block; max-width: 100%; overflow-x: auto; }
 
 /* Legacy Quill styles retained for unrelated historical markup. */
 .quill-container .ql-toolbar {

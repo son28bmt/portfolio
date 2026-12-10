@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { toast } from '../../../../shared/notifications/toast.js';
 import {
   Gift,
   Search,
@@ -112,15 +113,17 @@ const DonateList = () => {
 
   const handleToggleVisibility = async (item) => {
     setUpdatingId(item.id);
+    const notice = toast.loading('Đang cập nhật hiển thị donate…');
     try {
       const nextVisibility = !item.isPublic;
       await api.patch(`/donate/admin/donations/${item.id}/visibility`, { isPublic: nextVisibility });
       setItems((prev) =>
         prev.map((row) => (row.id === item.id ? { ...row, isPublic: nextVisibility } : row))
       );
+      notice.success('Đã cập nhật trạng thái hiển thị.');
     } catch (error) {
       console.error('Không thể cập nhật trạng thái hiển thị donate:', error);
-      alert(error?.response?.data?.message || 'Không thể cập nhật trạng thái hiển thị.');
+      notice.error(error?.response?.data?.message || 'Không thể cập nhật trạng thái hiển thị.');
     } finally {
       setUpdatingId('');
     }
@@ -184,21 +187,21 @@ const DonateList = () => {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="bg-white/5 text-[10px] uppercase tracking-widest text-white/40 font-bold border-b border-white/5">
-                <th className="px-6 py-4">Mã đơn</th>
-                <th className="px-6 py-4">Người donate</th>
-                <th className="px-6 py-4">Số tiền</th>
-                <th className="px-6 py-4">Trạng thái</th>
-                <th className="px-6 py-4">Thanh toán lúc</th>
-                <th className="px-6 py-4 text-right">Hiển thị public</th>
+          <table role="table" className="admin-records w-full text-left border-collapse">
+            <thead role="rowgroup">
+              <tr role="row" className="bg-white/5 text-[10px] uppercase tracking-widest text-white/40 font-bold border-b border-white/5">
+                <th role="columnheader" scope="col" className="px-6 py-4">Mã đơn</th>
+                <th role="columnheader" scope="col" className="px-6 py-4">Người donate</th>
+                <th role="columnheader" scope="col" className="px-6 py-4">Số tiền</th>
+                <th role="columnheader" scope="col" className="px-6 py-4">Trạng thái</th>
+                <th role="columnheader" scope="col" className="px-6 py-4">Thanh toán lúc</th>
+                <th role="columnheader" scope="col" className="px-6 py-4 text-right">Hiển thị public</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody role="rowgroup" className="divide-y divide-white/5">
               {loading ? (
-                <tr>
-                  <td colSpan="6" className="px-6 py-16 text-center text-white/30">
+                <tr role="row">
+                  <td role="cell" colSpan="6" className="px-6 py-16 text-center text-white/30">
                     Đang tải dữ liệu donate...
                   </td>
                 </tr>
@@ -207,11 +210,11 @@ const DonateList = () => {
                   const meta = statusMeta[item.status] || statusMeta.pending;
                   const Icon = meta.icon;
                   return (
-                    <tr key={item.id} className="hover:bg-white/[0.02] transition-colors">
-                      <td className="px-6 py-4 text-xs text-white/70 font-mono">{item.orderCode}</td>
-                      <td className="px-6 py-4 text-sm font-semibold">{item.donorName}</td>
-                      <td className="px-6 py-4 text-sm font-bold text-green-300">{formatVnd(item.amount)}</td>
-                      <td className="px-6 py-4">
+                    <tr role="row" key={item.id} className="hover:bg-white/[0.02] transition-colors">
+                      <td role="cell" data-label="Mã đơn" data-mobile-wide="" className="px-6 py-4 text-xs text-white/70 font-mono">{item.orderCode}</td>
+                      <td role="cell" data-label="Người donate" className="px-6 py-4 text-sm font-semibold">{item.donorName}</td>
+                      <td role="cell" data-label="Số tiền" className="px-6 py-4 text-sm font-bold text-green-300">{formatVnd(item.amount)}</td>
+                      <td role="cell" data-label="Trạng thái" className="px-6 py-4">
                         <span
                           className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-bold ${meta.className}`}
                         >
@@ -219,8 +222,8 @@ const DonateList = () => {
                           {meta.label}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-xs text-white/60">{formatDateTime(item.paidAt)}</td>
-                      <td className="px-6 py-4 text-right">
+                      <td role="cell" data-label="Thanh toán lúc" className="px-6 py-4 text-xs text-white/60">{formatDateTime(item.paidAt)}</td>
+                      <td role="cell" data-label="Hiển thị public" data-mobile-wide="" className="px-6 py-4 text-right">
                         <button
                           disabled={updatingId === item.id}
                           onClick={() => handleToggleVisibility(item)}
@@ -238,8 +241,8 @@ const DonateList = () => {
                   );
                 })
               ) : (
-                <tr>
-                  <td colSpan="6" className="px-6 py-16 text-center text-white/30">
+                <tr role="row">
+                  <td role="cell" colSpan="6" className="px-6 py-16 text-center text-white/30">
                     Không có bản ghi donate nào.
                   </td>
                 </tr>

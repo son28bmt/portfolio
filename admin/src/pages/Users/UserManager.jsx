@@ -310,7 +310,7 @@ const UserManager = () => {
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,0.95fr)_minmax(520px,1.35fr)]">
-        <section className="glass overflow-hidden rounded-[24px] border border-white/10">
+        <section id="admin-user-list" className="glass min-w-0 overflow-hidden rounded-[24px] border border-white/10">
           <div className="border-b border-white/10 p-5">
             <form onSubmit={handleSearch} className="flex flex-col gap-3">
               <label className="relative block">
@@ -363,7 +363,12 @@ const UserManager = () => {
               <button
                 key={user.id}
                 type="button"
-                onClick={() => setSelectedId(user.id)}
+                onClick={() => {
+                  setSelectedId(user.id);
+                  if (window.matchMedia('(max-width: 1279px)').matches) {
+                    requestAnimationFrame(() => document.getElementById('admin-user-detail')?.scrollIntoView({ block: 'start' }));
+                  }
+                }}
                 className={`block w-full border-b border-white/5 p-4 text-left transition hover:bg-white/5 ${
                   selectedId === user.id ? 'bg-primary/10' : ''
                 }`}
@@ -423,7 +428,12 @@ const UserManager = () => {
           </div>
         </section>
 
-        <section className="space-y-6">
+        <section id="admin-user-detail" className="min-w-0 space-y-4 sm:space-y-6">
+          {selectedUser && (
+            <button type="button" className="min-h-11 rounded-lg border border-white/10 px-3 text-sm xl:hidden" onClick={() => document.getElementById('admin-user-list')?.scrollIntoView({ block: 'start' })}>
+              Quay về danh sách người dùng
+            </button>
+          )}
           {!selectedUser ? (
             <div className="glass rounded-[24px] border border-dashed border-white/10 px-6 py-20 text-center text-white/45">
               Chọn một người dùng để xem chi tiết.

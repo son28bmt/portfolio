@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   Bot,
@@ -20,6 +20,11 @@ import {
 
 const Sidebar = ({ isOpen, onClose }) => {
   const navigate = useNavigate();
+  const closeButton = useRef(null);
+
+  useEffect(() => {
+    if (isOpen) closeButton.current?.focus();
+  }, [isOpen]);
 
   const handleLogout = () => {
     localStorage.removeItem('adminToken');
@@ -44,31 +49,35 @@ const Sidebar = ({ isOpen, onClose }) => {
   ];
 
   return (
-    <div
-      className={`fixed inset-y-0 left-0 z-50 flex h-screen w-64 flex-col border-r border-white/5 bg-surface p-6 transition-transform duration-300 transform
-      ${isOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'}
-      lg:translate-x-0 lg:static lg:shadow-none`}
+    <aside
+      id="admin-sidebar"
+      className={`admin-sidebar fixed inset-y-0 left-0 z-50 flex w-64 max-w-[85vw] shrink-0 flex-col border-r border-white/5 bg-surface p-4 transition-transform motion-reduce:transition-none lg:static lg:visible lg:max-w-none lg:translate-x-0 lg:p-6 lg:shadow-none
+      ${isOpen ? 'visible translate-x-0 shadow-2xl' : 'invisible -translate-x-full'}`}
+      onKeyDown={(event) => { if (isOpen && event.key === 'Escape') onClose(); }}
     >
       <button
+        ref={closeButton}
+        type="button"
+        aria-label="Đóng menu quản trị"
         onClick={onClose}
-        className="absolute right-4 top-4 rounded-lg p-2 text-white/50 hover:bg-white/5 hover:text-white lg:hidden"
+        className="absolute right-3 top-3 grid size-11 place-items-center rounded-lg text-white/60 hover:bg-white/5 hover:text-white lg:hidden"
       >
         <X className="h-5 w-5" />
       </button>
 
-      <div className="mb-8 mt-4 flex items-center gap-3 px-2 lg:mb-10 lg:mt-0">
+      <div className="mb-5 mt-2 flex shrink-0 items-center gap-3 px-2 lg:mb-8 lg:mt-0">
         <Sparkles className="h-6 w-6 text-primary" />
         <span className="text-lg font-bold">Admin Panel</span>
       </div>
 
-      <nav className="flex-grow space-y-2">
+      <nav aria-label="Điều hướng quản trị" className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain">
         {menuItems.map((item) => (
           <NavLink
             key={item.path}
             to={item.path}
             onClick={() => onClose?.()}
             className={({ isActive }) => `
-              flex items-center gap-4 rounded-xl px-4 py-3 text-sm font-medium transition-all
+              flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors
               ${
                 isActive
                   ? 'border border-primary/20 bg-primary/10 text-primary'
@@ -76,7 +85,7 @@ const Sidebar = ({ isOpen, onClose }) => {
               }
             `}
           >
-            <item.icon className="h-5 w-5" />
+            <item.icon className="h-5 w-5 shrink-0" />
             {item.label}
           </NavLink>
         ))}
@@ -84,12 +93,12 @@ const Sidebar = ({ isOpen, onClose }) => {
 
       <button
         onClick={handleLogout}
-        className="mt-auto flex items-center gap-4 rounded-xl px-4 py-3 text-sm font-medium text-red-400 transition-all hover:bg-red-400/10"
+        className="mt-2 flex min-h-11 shrink-0 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-red-400 transition-colors hover:bg-red-400/10"
       >
         <LogOut className="h-5 w-5" />
         Đăng xuất
       </button>
-    </div>
+    </aside>
   );
 };
 

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { toast } from '../../../shared/notifications/toast.js';
 import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { motion, AnimatePresence } from 'framer-motion'; // eslint-disable-line no-unused-vars
@@ -222,7 +223,7 @@ const AIChatDemoLocalHistory = () => {
     const file = e.target.files[0];
     if (!file) return;
     if (file.size > 2 * 1024 * 1024) {
-      alert('Ảnh quá lớn, vui lòng chọn ảnh dưới 2MB.');
+      toast.error('Ảnh quá lớn, vui lòng chọn ảnh dưới 2MB.');
       return;
     }
     const reader = new FileReader();
@@ -237,7 +238,7 @@ const AIChatDemoLocalHistory = () => {
       if (item.type.indexOf('image') !== -1) {
         const file = item.getAsFile();
         if (file.size > 2 * 1024 * 1024) {
-          alert('Ảnh dán vào quá lớn (trên 2MB).');
+          toast.error('Ảnh dán vào quá lớn (trên 2MB).');
           return;
         }
         const reader = new FileReader();
@@ -253,7 +254,7 @@ const AIChatDemoLocalHistory = () => {
     if (!input.trim() && !selectedImage) return;
 
     if (!turnstileToken) {
-      alert("Hệ thống đang kiểm tra bảo mật (Anti-Bot)... Vui lòng đợi 1 giây rồi thử lại!");
+      toast.info("Hệ thống đang kiểm tra bảo mật (Anti-Bot)... Vui lòng đợi 1 giây rồi thử lại!");
       return;
     }
 
@@ -528,7 +529,7 @@ const SubTranslatorDemo = () => {
   const handleTranscribe = async () => {
     if (!file) return;
     if (!turnstileToken) {
-      alert("Hệ thống đang kiểm tra bảo mật (Anti-Bot)... Vui lòng đợi 1 giây rồi thử lại!");
+      toast.info("Hệ thống đang kiểm tra bảo mật (Anti-Bot)... Vui lòng đợi 1 giây rồi thử lại!");
       return;
     }
     
@@ -567,7 +568,7 @@ const SubTranslatorDemo = () => {
 
   const handleTranslate = async () => {
     if (!turnstileToken) {
-      alert("Hệ thống đang kiểm tra bảo mật (Anti-Bot)... Vui lòng đợi 1 giây rồi thử lại!");
+      toast.info("Hệ thống đang kiểm tra bảo mật (Anti-Bot)... Vui lòng đợi 1 giây rồi thử lại!");
       return;
     }
     
@@ -806,7 +807,7 @@ const TTSDemo = () => {
 
   const handleGenerate = async () => {
     if (!turnstileToken && import.meta.env.VITE_TURNSTILE_SITE_KEY) {
-      alert("Hệ thống đang kiểm tra bảo mật (Anti-Bot)... Vui lòng đợi 1 giây rồi thử lại!");
+      toast.info("Hệ thống đang kiểm tra bảo mật (Anti-Bot)... Vui lòng đợi 1 giây rồi thử lại!");
       return;
     }
 

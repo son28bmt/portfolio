@@ -3,12 +3,12 @@ import { useBlockPostStore } from '../store/useBlockPostStore';
 
 export default function BlockPalette({ onAdd }) {
   return (
-    <section className="bp-panel bp-palette">
+    <section id="bp-palette" className="bp-panel bp-palette">
       <div className="bp-panel-heading">
         <div><span className="bp-kicker">THÀNH PHẦN</span><h2>Kho công cụ</h2></div>
         <span className="bp-count">07</span>
       </div>
-      <p className="bp-muted">Kéo một block vào canvas để bắt đầu.</p>
+      <p className="bp-muted">Bấm để thêm block hoặc kéo vào vùng bố cục.</p>
       <div className="bp-palette-list">
         {Object.entries(blockRegistry).map(([type, definition]) => {
           const Icon = definition.icon;

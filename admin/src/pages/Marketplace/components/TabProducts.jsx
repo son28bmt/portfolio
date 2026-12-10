@@ -396,18 +396,18 @@ const TabProducts = ({ setError, setNotice, refreshKey }) => {
       </form>
 
       <div className="overflow-x-auto rounded-xl border border-white/10 bg-white/5">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-white/10 bg-white/5 text-xs uppercase text-white/60">
-            <tr>
-              <th className="px-4 py-3 font-semibold">Tên</th>
-              <th className="px-4 py-3 font-semibold">Danh mục</th>
-              <th className="px-4 py-3 font-semibold">Giá bán</th>
-              <th className="px-4 py-3 font-semibold">Nguồn hàng</th>
-              <th className="px-4 py-3 font-semibold">Số lượng</th>
-              <th className="px-4 py-3 text-right font-semibold">Thao tác</th>
+        <table role="table" className="admin-records w-full text-left text-sm">
+          <thead role="rowgroup" className="border-b border-white/10 bg-white/5 text-xs uppercase text-white/60">
+            <tr role="row">
+              <th role="columnheader" scope="col" className="px-4 py-3 font-semibold">Tên</th>
+              <th role="columnheader" scope="col" className="px-4 py-3 font-semibold">Danh mục</th>
+              <th role="columnheader" scope="col" className="px-4 py-3 font-semibold">Giá bán</th>
+              <th role="columnheader" scope="col" className="px-4 py-3 font-semibold">Nguồn hàng</th>
+              <th role="columnheader" scope="col" className="px-4 py-3 font-semibold">Số lượng</th>
+              <th role="columnheader" scope="col" className="px-4 py-3 text-right font-semibold">Thao tác</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/5">
+          <tbody role="rowgroup" className="divide-y divide-white/5">
             {products.map((item) => {
               const sourceConfig = item.sourceConfig || {};
               const supplierKind = sourceConfig.supplierKind || '';
@@ -419,22 +419,22 @@ const TabProducts = ({ setError, setNotice, refreshKey }) => {
                   : sourceTypeLabels.local_stock;
 
               return (
-                <tr key={item.id} className="transition-colors hover:bg-white/5">
-                  <td className="px-4 py-3 font-medium text-white">{item.name}</td>
-                  <td className="px-4 py-3 text-white/70">
+                <tr role="row" key={item.id} className="transition-colors hover:bg-white/5">
+                  <td role="cell" data-label="Tên" data-mobile-wide="" className="px-4 py-3 font-medium text-white">{item.name}</td>
+                  <td role="cell" data-label="Danh mục" className="px-4 py-3 text-white/70">
                     <div>{item.category?.name || categoryMap.get(Number(item.categoryId)) || '-'}</div>
                     <div className="mt-1 text-xs text-white/45">
                       {sectionLabels[item.category?.storeSection || 'service'] || 'Dịch vụ số'}
                     </div>
                   </td>
-                  <td className="px-4 py-3 font-medium text-emerald-400">{formatVnd(item.price)}</td>
-                  <td className="px-4 py-3 text-white/70">{sourceSummary}</td>
-                  <td className="px-4 py-3 text-white/70">
+                  <td role="cell" data-label="Giá bán" className="px-4 py-3 font-medium text-emerald-400">{formatVnd(item.price)}</td>
+                  <td role="cell" data-label="Nguồn hàng" className="px-4 py-3 text-white/70">{sourceSummary}</td>
+                  <td role="cell" data-label="Số lượng" className="px-4 py-3 text-white/70">
                     <span className="rounded-lg bg-white/10 px-2 py-1 text-xs font-bold">
                       {Number(item.quantity || 0).toLocaleString('vi-VN')}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
+                  <td role="cell" data-label="Thao tác" data-mobile-wide="" className="px-4 py-3">
                     <div className="flex justify-end gap-2">
                       <button
                         onClick={() => editProduct(item)}
@@ -457,8 +457,8 @@ const TabProducts = ({ setError, setNotice, refreshKey }) => {
             })}
 
             {products.length === 0 && (
-              <tr>
-                <td colSpan="6" className="px-4 py-8 text-center text-white/40">
+              <tr role="row">
+                <td role="cell" colSpan="6" className="px-4 py-8 text-center text-white/40">
                   Chưa có sản phẩm nào.
                 </td>
               </tr>

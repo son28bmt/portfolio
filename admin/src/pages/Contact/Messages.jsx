@@ -43,18 +43,18 @@ const Messages = () => {
         {loading ? (
           <p className="text-center py-20 text-white/20">Đang tải tin nhắn...</p>
         ) : messages.length > 0 ? messages.map((msg) => (
-          <div key={msg.id} className={`glass p-6 rounded-[24px] border-l-4 transition-all ${msg.status === 'unread' ? 'border-l-accent bg-accent/5' : 'border-l-white/10 opacity-60'}`}>
+          <div key={msg.id} className={`glass min-w-0 rounded-[24px] border-l-4 p-4 transition-all sm:p-6 ${msg.status === 'unread' ? 'border-l-accent bg-accent/5' : 'border-l-white/10 opacity-60'}`}>
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
-              <div className="flex items-center gap-4">
-                <div className="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center border border-white/10 uppercase font-bold text-xs">
+              <div className="flex min-w-0 items-start gap-3 sm:items-center sm:gap-4">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-xs font-bold uppercase">
                   {msg.name.charAt(0)}
                 </div>
-                <div>
-                  <h3 className="font-bold flex items-center gap-2">
+                <div className="min-w-0">
+                  <h3 className="flex flex-wrap items-center gap-2 font-bold">
                     {msg.name} {msg.status === 'unread' && <span className="bg-accent text-black text-[8px] px-1.5 py-0.5 rounded-full font-black uppercase">Mới</span>}
                   </h3>
-                  <div className="flex items-center gap-3 text-xs text-white/40 mt-0.5">
-                    <span className="flex items-center gap-1"><Mail className="w-3 h-3" /> {msg.email}</span>
+                  <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-white/55">
+                    <span className="flex min-w-0 items-center gap-1"><Mail className="size-3 shrink-0" /> <span>{msg.email}</span></span>
                     <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> {new Date(msg.createdAt).toLocaleString()}</span>
                   </div>
                 </div>
@@ -62,8 +62,9 @@ const Messages = () => {
               <div className="flex gap-2">
                 {msg.status === 'unread' && (
                   <button 
+                    aria-label="Đánh dấu đã đọc"
                     onClick={() => markAsRead(msg.id)}
-                    className="p-2 bg-accent/20 text-accent rounded-lg hover:bg-accent/30 transition-all title='Đánh dấu đã đọc'"
+                    className="grid size-11 place-items-center rounded-lg bg-primary/20 text-primary transition-colors hover:bg-primary/30"
                   >
                     <CheckCircle className="w-4 h-4" />
                   </button>

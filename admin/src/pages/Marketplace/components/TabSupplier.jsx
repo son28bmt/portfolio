@@ -574,24 +574,24 @@ const TabSupplier = ({ setError, setNotice, refreshKey }) => {
           </div>
 
           <div className="overflow-x-auto rounded-xl border border-white/10 bg-white/5">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-white/10 bg-white/5 text-xs uppercase text-white/60">
-                <tr>
-                  <th className="px-4 py-3 font-semibold">Đơn</th>
-                  <th className="px-4 py-3 font-semibold">Sản phẩm</th>
-                  <th className="px-4 py-3 font-semibold">Trạng thái ngoài</th>
-                  <th className="px-4 py-3 font-semibold">Xử lý nội bộ</th>
-                  <th className="px-4 py-3 text-right font-semibold">Thao tác</th>
+            <table role="table" className="admin-records w-full text-left text-sm">
+              <thead role="rowgroup" className="border-b border-white/10 bg-white/5 text-xs uppercase text-white/60">
+                <tr role="row">
+                  <th role="columnheader" scope="col" className="px-4 py-3 font-semibold">Đơn</th>
+                  <th role="columnheader" scope="col" className="px-4 py-3 font-semibold">Sản phẩm</th>
+                  <th role="columnheader" scope="col" className="px-4 py-3 font-semibold">Trạng thái ngoài</th>
+                  <th role="columnheader" scope="col" className="px-4 py-3 font-semibold">Xử lý nội bộ</th>
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-right font-semibold">Thao tác</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody role="rowgroup" className="divide-y divide-white/5">
                 {supplierOrders.map((item) => (
-                  <tr key={item.id} className="transition-colors hover:bg-white/5">
-                    <td className="px-4 py-3">
+                  <tr role="row" key={item.id} className="transition-colors hover:bg-white/5">
+                    <td role="cell" data-label="Đơn" data-mobile-wide="" className="px-4 py-3">
                       <div className="font-bold text-white">#{item.id}</div>
                       <div className="mt-1 text-xs text-white/45">{item.email}</div>
                     </td>
-                    <td className="px-4 py-3 text-white/85">
+                    <td role="cell" data-label="Sản phẩm" className="px-4 py-3 text-white/85">
                       <div>{item.product?.name || '-'}</div>
                       <div className="mt-1 text-xs text-white/45">{formatVnd(item.amount)}</div>
                       {isSupplierBalanceLow(item) && (
@@ -603,13 +603,13 @@ const TabSupplier = ({ setError, setNotice, refreshKey }) => {
                         </div>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-white/70">
+                    <td role="cell" data-label="Trạng thái ngoài" className="px-4 py-3 text-white/70">
                       <div>{item.fulfillmentPayload?.externalStatus || '-'}</div>
                       <div className="mt-1 font-mono text-xs text-white/45">
                         {item.fulfillmentPayload?.externalOrderId || 'Chưa có mã ngoài'}
                       </div>
                     </td>
-                    <td className="px-4 py-3">
+                    <td role="cell" data-label="Xử lý nội bộ" className="px-4 py-3">
                       <div className="space-y-2">
                         <span
                           className={`rounded-full px-2 py-1 text-xs font-bold ${
@@ -631,7 +631,7 @@ const TabSupplier = ({ setError, setNotice, refreshKey }) => {
                         )}
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td role="cell" data-label="Thao tác" data-mobile-wide="" className="px-4 py-3 text-right">
                       <button
                         type="button"
                         onClick={() => refreshOrder(item.id)}
@@ -644,8 +644,8 @@ const TabSupplier = ({ setError, setNotice, refreshKey }) => {
                 ))}
 
                 {supplierOrders.length === 0 && (
-                  <tr>
-                    <td colSpan="5" className="px-4 py-8 text-center text-white/40">
+                  <tr role="row">
+                    <td role="cell" colSpan="5" className="px-4 py-8 text-center text-white/40">
                       Không có đơn nhà cung cấp nào khớp với bộ lọc hiện tại.
                     </td>
                   </tr>

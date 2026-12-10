@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { toast } from '../../../../shared/notifications/toast.js';
 import { useNavigate } from 'react-router-dom';
 import api from '../../services/api';
 import { uploadToCloudflareR2 } from '../../services/uploadService';
@@ -59,16 +60,17 @@ const AddProject = () => {
     if (!file) return;
 
     setUploadingCover(true);
+    const notice = toast.loading('Đang tải ảnh đại diện…');
     try {
       const [url] = await uploadToCloudflareR2([file], 'projects/cover');
-      if (url) {
-        setFormData((prev) => {
-          const mergedImages = [...new Set([url, ...(prev.images || [])])];
-          return { ...prev, image: url, images: mergedImages };
-        });
-      }
+      if (!url) throw new Error('Không nhận được URL ảnh đại diện.');
+      setFormData((prev) => {
+        const mergedImages = [...new Set([url, ...(prev.images || [])])];
+        return { ...prev, image: url, images: mergedImages };
+      });
+      notice.success('Đã tải ảnh đại diện.');
     } catch (err) {
-      alert('Tải ảnh đại diện thất bại: ' + (err.response?.data?.message || err.message));
+      notice.error('Tải ảnh đại diện thất bại: ' + (err.response?.data?.message || err.message));
     } finally {
       setUploadingCover(false);
       event.target.value = '';
@@ -80,17 +82,18 @@ const AddProject = () => {
     if (!files || files.length === 0) return;
 
     setUploadingGallery(true);
+    const notice = toast.loading('Đang tải bộ ảnh dự án…');
     try {
       const urls = await uploadToCloudflareR2(files, 'projects/gallery');
-      if (urls.length > 0) {
-        setFormData((prev) => {
-          const mergedImages = [...new Set([...(prev.images || []), ...urls])];
-          const coverImage = prev.image || mergedImages[0] || '';
-          return { ...prev, images: mergedImages, image: coverImage };
-        });
-      }
+      if (urls.length === 0) throw new Error('Không nhận được URL bộ ảnh.');
+      setFormData((prev) => {
+        const mergedImages = [...new Set([...(prev.images || []), ...urls])];
+        const coverImage = prev.image || mergedImages[0] || '';
+        return { ...prev, images: mergedImages, image: coverImage };
+      });
+      notice.success('Đã tải bộ ảnh dự án.');
     } catch (err) {
-      alert('Tải bộ ảnh dự án thất bại: ' + (err.response?.data?.message || err.message));
+      notice.error('Tải bộ ảnh dự án thất bại: ' + (err.response?.data?.message || err.message));
     } finally {
       setUploadingGallery(false);
       event.target.value = '';
@@ -105,14 +108,15 @@ const AddProject = () => {
     else if (type === 'ios') setUploadingIos(true);
     else setUploadingFile(true);
 
+    const notice = toast.loading('Đang tải tệp dự án…');
     try {
       const folder = type === 'apk' ? 'projects/apps/android' : type === 'ios' ? 'projects/apps/ios' : 'projects/files';
       const [url] = await uploadToCloudflareR2([file], folder);
-      if (url) {
-        setFormData(prev => ({ ...prev, [`${type}Url`]: url }));
-      }
+      if (!url) throw new Error('Không nhận được URL tệp.');
+      setFormData(prev => ({ ...prev, [`${type}Url`]: url }));
+      notice.success('Đã tải tệp dự án.');
     } catch (err) {
-      alert(`Tải file ${type.toUpperCase()} thất bại: ` + (err.response?.data?.message || err.message));
+      notice.error(`Tải file ${type.toUpperCase()} thất bại: ` + (err.response?.data?.message || err.message));
     } finally {
       if (type === 'apk') setUploadingApk(false);
       else if (type === 'ios') setUploadingIos(false);
@@ -133,6 +137,7 @@ const AddProject = () => {
     e.preventDefault();
     setLoading(true);
 
+    const notice = toast.loading('Đang lưu dự án…');
     try {
       const techArray = formData.tech.split(',').map((t) => t.trim()).filter(Boolean);
       const galleryImages = Array.isArray(formData.images)
@@ -147,9 +152,10 @@ const AddProject = () => {
         image: coverImage,
         images: mergedImages,
       });
+      notice.success('Đã lưu dự án.');
       navigate('/projects');
     } catch (err) {
-      alert('Lỗi: ' + (err.response?.data?.message || err.message));
+      notice.error('Lỗi: ' + (err.response?.data?.message || err.message));
     } finally {
       setLoading(false);
     }
@@ -294,14 +300,15 @@ const AddProject = () => {
             {formData.images.length > 0 && (
               <div className="space-y-2">
                 <p className="text-[10px] font-bold text-white/40 uppercase">Bộ ảnh dự án</p>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                   {formData.images.map((url) => (
                     <div key={url} className="relative group rounded-xl overflow-hidden border border-white/10">
                       <img src={url} alt="Ảnh dự án" className="w-full h-20 object-cover" />
                       <button
                         type="button"
+                        aria-label="Gỡ ảnh dự án"
                         onClick={() => removeImage(url)}
-                        className="absolute top-1 right-1 p-1 rounded-full bg-black/70 text-white opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="absolute right-1 top-1 grid size-11 place-items-center rounded-full bg-black/70 text-white sm:size-9"
                       >
                         <X className="w-3 h-3" />
                       </button>

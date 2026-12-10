@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { toast } from '../../../../shared/notifications/toast.js';
 import { Link } from 'react-router-dom';
 import api from '../../services/api';
 import { 
@@ -67,8 +68,10 @@ const ProjectList = () => {
 
   const handleDelete = async (id) => {
     if (window.confirm('Bạn có chắc muốn xóa dự án này?')) {
+      const notice = toast.loading('Đang xóa dự án…');
       try {
         await api.delete(`/projects/${id}`);
+        notice.success('Đã xóa dự án.');
         // If current page is now empty and not page 1, go back one page
         if (projects.length === 1 && page > 1) {
           setPage(page - 1);
@@ -76,7 +79,7 @@ const ProjectList = () => {
           fetchProjects(page);
         }
       } catch (err) {
-        alert('Lỗi khi xóa: ' + (err.response?.data?.message || err.message));
+        notice.error('Không thể xóa dự án: ' + (err.response?.data?.message || err.message));
       }
     }
   };
@@ -112,19 +115,19 @@ const ProjectList = () => {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="bg-white/5 text-[10px] uppercase tracking-widest text-white/40 font-bold border-b border-white/5">
-                <th className="px-8 py-4">Tên dự án</th>
-                <th className="px-8 py-4">Danh mục</th>
-                <th className="px-8 py-4">Lượt tải</th>
-                <th className="px-8 py-4">Công nghệ</th>
-                <th className="px-8 py-4 text-right">Thao tác</th>
+          <table role="table" className="admin-records w-full text-left border-collapse">
+            <thead role="rowgroup">
+              <tr role="row" className="bg-white/5 text-[10px] uppercase tracking-widest text-white/40 font-bold border-b border-white/5">
+                <th role="columnheader" scope="col" className="px-8 py-4">Tên dự án</th>
+                <th role="columnheader" scope="col" className="px-8 py-4">Danh mục</th>
+                <th role="columnheader" scope="col" className="px-8 py-4">Lượt tải</th>
+                <th role="columnheader" scope="col" className="px-8 py-4">Công nghệ</th>
+                <th role="columnheader" scope="col" className="px-8 py-4 text-right">Thao tác</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody role="rowgroup" className="divide-y divide-white/5">
               {loading ? (
-                <tr><td colSpan="5" className="px-8 py-20 text-center text-white/20">Đang tải dữ liệu...</td></tr>
+                <tr role="row"><td role="cell" colSpan="5" className="px-8 py-20 text-center text-white/20">Đang tải dữ liệu...</td></tr>
               ) : projects.length > 0 ? projects.map((project) => {
                 const techList = parseJsonArray(project.tech);
                 const galleryImages = parseJsonArray(project.images);
@@ -137,8 +140,8 @@ const ProjectList = () => {
                 const hasDownload = project.apkUrl || project.iosUrl || project.fileUrl;
 
                 return (
-                <tr key={project.id} className="hover:bg-white/[0.02] transition-colors group">
-                  <td className="px-8 py-6">
+                <tr role="row" key={project.id} className="hover:bg-white/[0.02] transition-colors group">
+                  <td role="cell" data-label="Tên dự án" data-mobile-wide="" className="px-8 py-6">
                     <div className="flex items-center gap-4">
                       <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 overflow-hidden shrink-0">
                         {coverImage ? (
@@ -156,12 +159,12 @@ const ProjectList = () => {
                       </div>
                     </div>
                   </td>
-                  <td className="px-8 py-6">
+                  <td role="cell" data-label="Danh mục" className="px-8 py-6">
                     <span className="px-3 py-1 bg-white/5 border border-white/10 rounded-full text-[10px] font-bold uppercase text-white/60">
                       {project.category}
                     </span>
                   </td>
-                  <td className="px-8 py-6">
+                  <td role="cell" data-label="Lượt tải" className="px-8 py-6">
                     {hasDownload ? (
                       <div className="flex flex-col gap-1">
                         {project.apkUrl && (
@@ -194,7 +197,7 @@ const ProjectList = () => {
                       <span className="text-[10px] text-white/10 uppercase font-bold">—</span>
                     )}
                   </td>
-                  <td className="px-8 py-6">
+                  <td role="cell" data-label="Công nghệ" className="px-8 py-6">
                     <div className="flex gap-1 flex-wrap">
                       {techList.slice(0, 3).map((t, i) => (
                         <span key={i} className="text-[10px] text-primary bg-primary/10 px-2 py-0.5 rounded-md font-bold">
@@ -206,8 +209,8 @@ const ProjectList = () => {
                       )}
                     </div>
                   </td>
-                  <td className="px-8 py-6 text-right">
-                    <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <td role="cell" data-label="Thao tác" data-mobile-wide="" className="px-8 py-6 text-right">
+                    <div className="admin-record-actions flex items-center justify-end gap-2 transition-opacity">
                       <Link to={`/projects/edit/${project.id}`} className="p-2 hover:bg-white/5 rounded-lg text-white/40 hover:text-white transition-all">
                         <Edit className="w-4 h-4" />
                       </Link>
@@ -222,7 +225,7 @@ const ProjectList = () => {
                 </tr>
                 );
               }) : (
-                <tr><td colSpan="4" className="px-8 py-20 text-center text-white/20">Chưa có dự án nào</td></tr>
+                <tr role="row"><td role="cell" colSpan="5" className="px-8 py-20 text-center text-white/20">Chưa có dự án nào</td></tr>
               )}
             </tbody>
           </table>

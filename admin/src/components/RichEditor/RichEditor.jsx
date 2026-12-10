@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { toast } from '../../../../shared/notifications/toast.js';
 import { EditorContent, useEditor } from '@tiptap/react';
 import { mergeAttributes } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
@@ -12,6 +13,7 @@ import { TableCell } from '@tiptap/extension-table-cell';
 import Link from '@tiptap/extension-link';
 import { uploadCmsFile, uploadCmsImage } from '../../services/cmsUploadService';
 import { sanitizeHtml } from '../../utils/cms';
+import { FontSize, SelectionFormatting, TextFormattingControls } from './TextFormatting';
 
 const button = 'rounded-md border border-white/10 px-2 py-1 text-xs text-white/70 hover:bg-primary/20 hover:text-white';
 const escapeHtml = (value = '') => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -67,6 +69,7 @@ export default function RichEditor({ value = '', onChange, disabled = false, fol
   const editor = useEditor({
     extensions: [
       StarterKit.configure({ link: false, underline: {} }),
+      FontSize,
       CmsLink.configure({ openOnClick: false, autolink: true, linkOnPaste: true, protocols: ['http', 'https', 'mailto'], HTMLAttributes: { rel: 'noopener noreferrer' } }),
       CmsImage.configure({ inline: false, allowBase64: false }),
       TextAlign.configure({ types: ['heading', 'paragraph'] }),
@@ -126,21 +129,42 @@ export default function RichEditor({ value = '', onChange, disabled = false, fol
   };
 
   const addImage = useCallback(async file => {
-    const url = await uploadCmsImage(file, folder);
+    const notice = toast.loading('Đang tải ảnh lên…');
+    let url;
+    try {
+      url = await uploadCmsImage(file, folder);
+    } catch (error) {
+      notice.error(error.message || 'Không thể tải ảnh lên.');
+      return;
+    }
+    notice.dismiss();
+    if (!editor || editor.isDestroyed) return;
     const alt = window.prompt('Mô tả ảnh (alt):', '') || '';
     const caption = window.prompt('Chú thích ảnh:', '') || '';
-    if (!editor || editor.isDestroyed) return;
     editor.chain().focus().setImage({ src: url, alt, title: caption, 'data-align': 'left' }).run();
+    toast.success('Đã chèn ảnh.');
   }, [editor, folder]);
   const addFile = useCallback(async (file) => {
     if (!editor || !file) return;
-    const result = await uploadCmsFile(file, 'cms/files');
+    const notice = toast.loading('Đang tải tệp lên…');
+    let result;
+    try {
+      result = await uploadCmsFile(file, 'cms/files');
+    } catch (error) {
+      notice.error(error.message || 'Không thể tải tệp lên.');
+      return;
+    }
+    if (editor.isDestroyed) {
+      notice.dismiss();
+      return;
+    }
     const label = escapeHtml(file.name || 'Tải tệp');
     if (editor.state.selection.empty) {
       editor.chain().focus().insertContent(`<a href="${result.url}" target="_blank" rel="noopener noreferrer" download="${escapeHtml(file.name)}">${label}</a>`).run();
     } else {
       editor.chain().focus().setLink({ href: result.url, target: '_blank', download: file.name }).run();
     }
+    notice.success('Đã chèn tệp.');
   }, [editor]);
   const addLink = useCallback(() => {
     if (!editor) return;
@@ -149,28 +173,23 @@ export default function RichEditor({ value = '', onChange, disabled = false, fol
     if (url === null) return;
     const next = url.trim();
     if (!next) { editor.chain().focus().unsetLink().run(); return; }
-    if (!/^(?:https?:\/\/|mailto:|\/|#)/i.test(next)) { window.alert('URL phải bắt đầu bằng https://, mailto:, / hoặc #.'); return; }
+    if (!/^(?:https?:\/\/|mailto:|\/|#)/i.test(next)) { toast.error('URL phải bắt đầu bằng https://, mailto:, / hoặc #.'); return; }
     editor.chain().focus().setLink({ href: next, target: /^https?:/i.test(next) ? '_blank' : null, rel: 'noopener noreferrer' }).run();
   }, [editor]);
 
   useEffect(() => {
     if (!editor || editor.isDestroyed) return undefined;
-    const drop = event => { const file = event.dataTransfer?.files?.[0]; if (file?.type.startsWith('image/')) { event.preventDefault(); addImage(file).catch(err => window.alert(err.message)); } };
-    const paste = event => { const file = [...(event.clipboardData?.files || [])].find(item => item.type.startsWith('image/')); if (file) { event.preventDefault(); addImage(file).catch(err => window.alert(err.message)); } };
+    const drop = event => { const file = event.dataTransfer?.files?.[0]; if (file?.type.startsWith('image/')) { event.preventDefault(); void addImage(file); } };
+    const paste = event => { const file = [...(event.clipboardData?.files || [])].find(item => item.type.startsWith('image/')); if (file) { event.preventDefault(); void addImage(file); } };
     const element = editor.view.dom; element.addEventListener('drop', drop); element.addEventListener('paste', paste);
     return () => { element.removeEventListener('drop', drop); element.removeEventListener('paste', paste); };
   }, [editor, addImage]);
 
   if (!editor) return <div className="min-h-[360px] rounded-lg border border-white/10 bg-black/20" />;
-  const cmd = (action) => editor.chain().focus()[action]().run();
   return <div className="rich-editor overflow-hidden rounded-lg border border-white/10 bg-black/20">
     <div className="sticky top-0 z-10 flex flex-wrap gap-1 border-b border-white/10 bg-surface/95 p-2 backdrop-blur">
-      <button type="button" className={button} onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} title="Tiêu đề H2">H2</button>
-      <button type="button" className={button} onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()} title="Tiêu đề H3">H3</button>
-      {['toggleBold','toggleItalic','toggleUnderline','toggleStrike','toggleBulletList','toggleOrderedList','toggleBlockquote','toggleCodeBlock'].map((action, i) => <button type="button" key={action} className={button} onClick={() => cmd(action)}>{['B','I','U','S','• list','1. list','quote','code'][i]}</button>)}
-      {['left', 'center', 'right', 'justify'].map(align => <button type="button" key={align} className={button} onClick={() => editor.chain().focus().setTextAlign(align).run()} title={`Căn ${align}`}>{align === 'left' ? '←' : align === 'center' ? '↔' : align === 'right' ? '→' : '☷'}</button>)}
-      <button type="button" className={button} onClick={() => { const raw = window.prompt('URL YouTube:'); const url = raw ? raw.trim() : ''; if (url && !editor.commands.setYoutubeVideo({ src: url, width: 640, height: 360 })) window.alert('URL YouTube không hợp lệ.'); }}>YouTube</button>
-      <button type="button" className={button} onClick={addLink} disabled={!editor}>Link</button>
+      <TextFormattingControls editor={editor} onLink={addLink} disabled={disabled} />
+      <button type="button" className={button} onClick={() => { const raw = window.prompt('URL YouTube:'); const url = raw ? raw.trim() : ''; if (url && !editor.commands.setYoutubeVideo({ src: url, width: 640, height: 360 })) toast.error('URL YouTube không hợp lệ.'); }}>YouTube</button>
       <button type="button" className={button} onClick={() => fileRef.current?.click()}>Ảnh</button>
       <button type="button" className={button} onClick={() => documentRef.current?.click()}>File</button>
       {selectedImage && <div className="relative">
@@ -185,10 +204,11 @@ export default function RichEditor({ value = '', onChange, disabled = false, fol
         </div>}
       </div>}
       <button type="button" className={button} onClick={() => editor.chain().focus().insertTable({ rows: 2, cols: 3, withHeaderRow: true }).run()}>Bảng</button>
-      <input ref={fileRef} hidden type="file" accept="image/*" onChange={event => { const file = event.target.files?.[0]; if (file) addImage(file).catch(err => window.alert(err.message)); event.target.value = ''; }} />
-      <input ref={documentRef} hidden type="file" onChange={event => { const file = event.target.files?.[0]; if (file) addFile(file).catch(err => window.alert(err.message)); event.target.value = ''; }} />
+      <input ref={fileRef} hidden type="file" accept="image/*" onChange={event => { const file = event.target.files?.[0]; if (file) void addImage(file); event.target.value = ''; }} />
+      <input ref={documentRef} hidden type="file" onChange={event => { const file = event.target.files?.[0]; if (file) void addFile(file); event.target.value = ''; }} />
     </div>
     <EditorContent editor={editor} className="rich-editor-content min-h-[360px] p-4 text-sm leading-7 text-white/90" />
+    {!disabled && <SelectionFormatting editor={editor} onLink={addLink} />}
     <style>{`.rich-editor-content .ProseMirror{min-height:330px;outline:none}.rich-editor-content .ProseMirror figure.cms-image{max-width:100%;margin:1rem 0}.rich-editor-content .ProseMirror figure.cms-image img{display:block;max-width:100%;height:auto}.rich-editor-content .ProseMirror figure.cms-image[data-align="center"]{margin-left:auto;margin-right:auto}.rich-editor-content .ProseMirror figure.cms-image[data-align="right"]{margin-left:auto}.rich-editor-content .ProseMirror figcaption{padding-top:.35rem;text-align:center;font-size:.8rem;color:#aaa}.rich-editor-content p[style*="text-align"]{min-height:1.5em}.rich-editor-content .ProseMirror table{display:block;max-width:100%;overflow-x:auto}`}</style>
   </div>;
 }

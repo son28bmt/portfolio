@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { toast } from '../../../../shared/notifications/toast.js';
 import api from '../../services/api';
 import { Settings, Sparkles, Save, ShieldCheck, Globe } from 'lucide-react';
 import { AI_MODEL_CATALOG } from '../../constants/aiModelCatalog';
@@ -67,11 +68,12 @@ const AISettings = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
+    const notice = toast.loading('Đang lưu cấu hình AI…');
     try {
       await api.post('/ai/config', formData);
-      alert('Đã lưu cấu hình AI thành công!');
+      notice.success('Đã lưu cấu hình AI.');
     } catch (err) {
-      alert('Lỗi lưu cấu hình: ' + (err.response?.data?.message || err.message));
+      notice.error('Không thể lưu cấu hình AI: ' + (err.response?.data?.message || err.message));
     } finally {
       setLoading(false);
     }

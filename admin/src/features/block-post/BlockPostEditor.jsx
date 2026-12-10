@@ -42,7 +42,7 @@ function PropertiesPanel() {
     removeBlock(block.id);
   };
 
-  if (!block) return <section className="bp-panel bp-properties-empty"><span className="bp-empty-icon"><CircleHelp size={20} /></span><h2>Chưa chọn khu vực</h2><p>Chọn một block trên canvas để xem và chỉnh thuộc tính.</p><div className="bp-key-hint"><span>12</span> cột khả dụng</div></section>;
+  if (!block) return <section id="bp-properties" className="bp-panel bp-properties-empty"><span className="bp-empty-icon"><CircleHelp size={20} /></span><h2>Chưa chọn khu vực</h2><p>Chọn một block trên canvas để xem và chỉnh thuộc tính.</p><div className="bp-key-hint"><span>12</span> cột khả dụng</div></section>;
 
   const widthValue = widthUnit === '%'
     ? columnsToPercent(block.w)
@@ -50,7 +50,7 @@ function PropertiesPanel() {
   const heightValue = heightUnit === 'px' ? rowsToPixels(block.h) : block.h;
 
   return (
-    <section className="bp-panel bp-properties">
+    <section id="bp-properties" className="bp-panel bp-properties">
       <div className="bp-panel-heading"><div><span className="bp-kicker">THUỘC TÍNH</span><h2>Khu vực đang chọn</h2></div><div className="bp-panel-actions"><button type="button" title="Nhân bản block" onClick={() => duplicateBlock(block.id)}><Copy size={15} /></button><button className="bp-delete-selected" type="button" title="Xóa block" onClick={deleteSelected}><Trash2 size={15} /></button></div></div>
       <label className="bp-field">Loại block<select value={block.type} onChange={(event) => updateBlock(block.id, { type: event.target.value })}>{Object.entries(blockRegistry).map(([type, item]) => <option key={type} value={type}>{item.label}</option>)}</select></label>
       <div className="bp-field-pair">
@@ -235,6 +235,17 @@ export default function BlockPostEditor() {
       <div className="bp-post-meta"><label>Tiêu đề bài viết<input maxLength={200} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Nhập tiêu đề bài viết" /></label><label>Nơi đăng<select value={publishTarget} disabled={postStatus === 'published'} onChange={(event) => setPublishTarget(event.target.value)}><option value="blog">Blog</option><option value="guide">Hướng dẫn</option></select></label><span>{templateDirty || contentDirty ? <b className="bp-dirty-state">Chưa lưu thay đổi</b> : postUpdatedAt ? `Cập nhật ${new Date(postUpdatedAt).toLocaleString('vi-VN')}` : 'Bản nháp mới'}</span>{conflict && <button className="bp-conflict-button" onClick={reloadConflict}><AlertTriangle size={14} />Tải lại phiên bản mới</button>}</div>
       {previewNotice && <div className="bp-preview-notice" role="status">Đang xem bản đã lưu, thay đổi chưa lưu không có trong bản xem trước <button type="button" onClick={() => savePost(false).then(() => { setPreviewNotice(false); window.open(`/layout-posts/${postId}/preview`, '_blank', 'noopener,noreferrer'); })}>Lưu nháp</button></div>}
       <TemplateToolbar onToast={onToast} />
+      <nav className="bp-workspace-nav" aria-label="Các mục soạn bố cục">
+        {[
+          ['bp-palette', 'Thêm block'],
+          ['bp-canvas', 'Bố cục'],
+          ['bp-properties', 'Thuộc tính'],
+        ].map(([section, label]) => (
+          <button key={section} type="button" onClick={() => document.getElementById(section)?.scrollIntoView({ block: 'start' })}>
+            {label}
+          </button>
+        ))}
+      </nav>
       <div className="bp-workspace">
         <BlockPalette onAdd={(type) => { setPendingBlockType(type); addBlock(type); }} />
         <GridCanvas />

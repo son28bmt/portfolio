@@ -121,39 +121,40 @@ export default function GridCanvas() {
   });
 
   return (
-    <section className="bp-canvas-panel">
+    <section id="bp-canvas" className="bp-canvas-panel">
       <div className="bp-canvas-heading">
         <div><span className="bp-kicker">BỐ CỤC BÀI VIẾT</span><h2>Gridbox Canvas</h2></div>
         <span className="bp-grid-badge"><span className="bp-status-dot" />12 CỘT</span>
       </div>
       <div
         className="bp-canvas-viewport"
-        ref={containerRef}
         onMouseDown={(event) => { if (!event.target.closest('.bp-grid-item')) selectBlock(null); }}
       >
-        {mounted && (
-          <GridLayout
-            width={width}
-            layout={layout}
-            gridConfig={gridConfig}
-            dragConfig={{ enabled: true, bounded: false, handle: '.bp-drag-handle', cancel: '.bp-block-content, .bp-block-content *, button, input, textarea, .ProseMirror, .ProseMirror *', allowMobileScroll: true }}
-            resizeConfig={{ enabled: true, handles: ['se', 'e', 's'] }}
-            dropConfig={dropConfig}
-            droppingItem={{ i: '__new-block__', x: 0, y: 0, w: 8, h: 6 }}
-            compactor={{ ...noCompactor, preventCollision: true }}
-            onDragStart={(next, oldItem, newItem) => newItem && setActiveBlock(newItem.i)}
-            onDragStop={onDragStop}
-            onResizeStart={(next, oldItem, newItem) => newItem && setActiveBlock(newItem.i)}
-            onResizeStop={onResizeStop}
-            onDrop={(nextLayout, item, event) => handleDrop(nextLayout, item, event)}
-            className="bp-grid-layout"
-          >
-            {children}
-          </GridLayout>
-        )}
-        {blocks.length === 0 && <button className="bp-canvas-hint" type="button" onClick={() => { addBlock('header', { x: 0, y: 0 }); addBlock('text', { x: 0, y: 4 }); addBlock('footer', { x: 0, y: 13 }); }}>Dùng bố cục mẫu <span>Thêm Header, Text và Footer</span></button>}
+        <div className="bp-canvas-stage" ref={containerRef}>
+          {mounted && (
+            <GridLayout
+              width={width}
+              layout={layout}
+              gridConfig={gridConfig}
+              dragConfig={{ enabled: true, bounded: false, handle: '.bp-drag-handle', cancel: '.bp-block-content, .bp-block-content *, button, input, textarea, .ProseMirror, .ProseMirror *', allowMobileScroll: true }}
+              resizeConfig={{ enabled: true, handles: ['se', 'e', 's'] }}
+              dropConfig={dropConfig}
+              droppingItem={{ i: '__new-block__', x: 0, y: 0, w: 8, h: 6 }}
+              compactor={{ ...noCompactor, preventCollision: true }}
+              onDragStart={(next, oldItem, newItem) => newItem && setActiveBlock(newItem.i)}
+              onDragStop={onDragStop}
+              onResizeStart={(next, oldItem, newItem) => newItem && setActiveBlock(newItem.i)}
+              onResizeStop={onResizeStop}
+              onDrop={(nextLayout, item, event) => handleDrop(nextLayout, item, event)}
+              className="bp-grid-layout"
+            >
+              {children}
+            </GridLayout>
+          )}
+          {blocks.length === 0 && <button className="bp-canvas-hint" type="button" onClick={() => { addBlock('header', { x: 0, y: 0 }); addBlock('text', { x: 0, y: 4 }); addBlock('footer', { x: 0, y: 13 }); }}>Dùng bố cục mẫu <span>Thêm Header, Text và Footer</span></button>}
+        </div>
       </div>
-      <div className="bp-canvas-foot"><span>Kéo block bằng tay nắm · thay đổi kích thước ở cạnh hoặc góc dưới phải</span><span>{blocks.length} block{blocks.length === 1 ? '' : 's'}</span></div>
+      <div className="bp-canvas-foot"><span className="bp-canvas-desktop-help">Kéo block bằng tay nắm · thay đổi kích thước ở cạnh hoặc góc dưới phải</span><span className="bp-canvas-mobile-help">Vuốt ngang để xem lưới. Chọn block để chỉnh vị trí và kích thước.</span><span>{blocks.length} block{blocks.length === 1 ? '' : 's'}</span></div>
     </section>
   );
 }

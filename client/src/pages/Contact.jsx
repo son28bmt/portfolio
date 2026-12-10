@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import { toast } from '../../../shared/notifications/toast.js';
 import { Turnstile } from '@marsidev/react-turnstile';
 import api from '../services/api';
 import { motion } from 'framer-motion'; // eslint-disable-line no-unused-vars
@@ -19,24 +20,26 @@ const Contact = () => {
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (!turnstileToken && (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1')) {
-      alert("Hệ thống đang kiểm tra bảo mật (Anti-Bot)... Vui lòng đợi 1 giây rồi thử lại!");
+      toast.info("Hệ thống đang kiểm tra bảo mật (Anti-Bot)... Vui lòng đợi 1 giây rồi thử lại!");
       return;
     }
 
     setIsSubmitting(true);
+    const notice = toast.loading('Đang gửi tin nhắn…');
     try {
       await api.post('/contact', { ...formState, turnstileToken }, {
         headers: {
           'x-turnstile-token': turnstileToken
         }
       });
+      notice.success('Đã gửi tin nhắn.');
       setSubmitted(true);
       setFormState({ name: '', email: '', message: '' });
       setTurnstileToken(null);
       if (turnstileRef.current) turnstileRef.current.reset();
     } catch (err) {
       console.error('Lỗi gửi tin nhắn:', err);
-      alert('Rất tiếc, đã có lỗi xảy ra. Vui lòng thử lại sau!');
+      notice.error('Không thể gửi tin nhắn. Vui lòng thử lại sau.');
     } finally {
       setIsSubmitting(false);
     }

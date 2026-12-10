@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { toast } from '../../../../shared/notifications/toast.js';
 import { Link } from 'react-router-dom';
 import api from '../../services/api';
 import { getModelsByProvider } from '../../constants/aiModelCatalog';
@@ -115,7 +116,7 @@ const AutomationBlog = () => {
       const { data } = await api.get('/blog-auto/rules');
       setRules(Array.isArray(data) ? data : []);
     } catch (error) {
-      alert('Không tải được rules: ' + (error.response?.data?.message || error.message));
+      toast.error('Không tải được rules: ' + (error.response?.data?.message || error.message));
     } finally {
       setLoadingRules(false);
     }
@@ -127,7 +128,7 @@ const AutomationBlog = () => {
       const { data } = await api.get('/blog-auto/jobs', { params: { limit: 20 } });
       setJobs(Array.isArray(data) ? data : []);
     } catch (error) {
-      alert('Không tải được jobs: ' + (error.response?.data?.message || error.message));
+      toast.error('Không tải được jobs: ' + (error.response?.data?.message || error.message));
     } finally {
       setLoadingJobs(false);
     }
@@ -141,21 +142,22 @@ const AutomationBlog = () => {
   const handleGenerate = async (event) => {
     event.preventDefault();
     if (/^sk-[A-Za-z0-9_-]{20,}$/i.test(String(generateForm.modelName || '').trim())) {
-      alert('Bạn đang nhập API key vào ô Model cụ thể. Hãy để trống ô này hoặc nhập tên model.');
+      toast.error('Bạn đang nhập API key vào ô Model cụ thể. Hãy để trống ô này hoặc nhập tên model.');
       return;
     }
     setIsGenerating(true);
+    const notice = toast.loading('Đang tạo tác vụ viết bài AI…');
     try {
       const payload = {
         ...generateForm,
         keywords: toKeywords(generateForm.keywords),
       };
       const { data } = await api.post('/blog-auto/generate', payload);
-      alert(data?.message || 'Đã tạo job AI.');
+      notice.success(data?.message || 'Đã tạo tác vụ viết bài AI.');
       setGenerateForm(initialGenerateForm);
       fetchJobs();
     } catch (error) {
-      alert('Tạo bài AI thất bại: ' + (error.response?.data?.message || error.message));
+      notice.error('Tạo bài AI thất bại: ' + (error.response?.data?.message || error.message));
     } finally {
       setIsGenerating(false);
     }
@@ -164,10 +166,11 @@ const AutomationBlog = () => {
   const handleCreateRule = async (event) => {
     event.preventDefault();
     if (/^sk-[A-Za-z0-9_-]{20,}$/i.test(String(ruleForm.modelName || '').trim())) {
-      alert('Bạn đang nhập API key vào ô Model cụ thể của rule. Hãy để trống hoặc nhập tên model.');
+      toast.error('Bạn đang nhập API key vào ô Model cụ thể của rule. Hãy để trống hoặc nhập tên model.');
       return;
     }
     setIsCreatingRule(true);
+    const notice = toast.loading('Đang tạo lịch đăng bài…');
     try {
       const postingTimes = toPostingTimes(ruleForm.postingTimes);
       await api.post('/blog-auto/rules', {
@@ -176,62 +179,70 @@ const AutomationBlog = () => {
         postingTimes,
         postingTime: postingTimes[0] || '08:00',
       });
-      alert('Đã tạo rule hằng ngày.');
+      notice.success('Đã tạo lịch đăng bài hằng ngày.');
       setRuleForm(initialRuleForm);
       fetchRules();
     } catch (error) {
-      alert('Tạo rule thất bại: ' + (error.response?.data?.message || error.message));
+      notice.error('Tạo lịch đăng bài thất bại: ' + (error.response?.data?.message || error.message));
     } finally {
       setIsCreatingRule(false);
     }
   };
 
   const toggleRule = async (rule) => {
+    const notice = toast.loading('Đang cập nhật lịch đăng bài…');
     try {
       await api.put(`/blog-auto/rules/${rule.id}`, { isActive: !rule.isActive });
+      notice.success('Đã cập nhật lịch đăng bài.');
       fetchRules();
     } catch (error) {
-      alert('Không thể cập nhật rule: ' + (error.response?.data?.message || error.message));
+      notice.error('Không thể cập nhật lịch đăng bài: ' + (error.response?.data?.message || error.message));
     }
   };
 
   const deleteRule = async (rule) => {
     if (!window.confirm(`Xóa rule "${rule.name}"?`)) return;
+    const notice = toast.loading('Đang xóa lịch đăng bài…');
     try {
       await api.delete(`/blog-auto/rules/${rule.id}`);
+      notice.success('Đã xóa lịch đăng bài.');
       fetchRules();
     } catch (error) {
-      alert('Không thể xóa rule: ' + (error.response?.data?.message || error.message));
+      notice.error('Không thể xóa lịch đăng bài: ' + (error.response?.data?.message || error.message));
     }
   };
 
   const runJob = async (job) => {
+    const notice = toast.loading('Đang gửi yêu cầu chạy tác vụ…');
     try {
       await api.post(`/blog-auto/jobs/${job.id}/run`);
+      notice.success('Đã gửi yêu cầu chạy tác vụ.');
       fetchJobs();
     } catch (error) {
-      alert('Chạy job thất bại: ' + (error.response?.data?.message || error.message));
+      notice.error('Chạy tác vụ thất bại: ' + (error.response?.data?.message || error.message));
     }
   };
 
   const publishDraft = async (job) => {
+    const notice = toast.loading('Đang đăng bài…');
     try {
       await api.post(`/blog-auto/jobs/${job.id}/publish-draft`);
       fetchJobs();
-      alert('Đã publish draft thành công.');
+      notice.success('Đã đăng bài.');
     } catch (error) {
-      alert('Publish draft thất bại: ' + (error.response?.data?.message || error.message));
+      notice.error('Đăng bài thất bại: ' + (error.response?.data?.message || error.message));
     }
   };
 
   const runTickNow = async () => {
+    const notice = toast.loading('Đang kiểm tra lịch đăng bài…');
     try {
       await api.post('/blog-auto/tick');
       fetchJobs();
       fetchRules();
-      alert('Đã kích hoạt scheduler tick.');
+      notice.success('Đã kích hoạt bộ lập lịch.');
     } catch (error) {
-      alert('Không trigger được tick: ' + (error.response?.data?.message || error.message));
+      notice.error('Không thể kích hoạt bộ lập lịch: ' + (error.response?.data?.message || error.message));
     }
   };
 
@@ -462,7 +473,7 @@ const AutomationBlog = () => {
             onChange={(e) => setRuleForm((prev) => ({ ...prev, baseUrl: e.target.value }))}
           />
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid gap-3 sm:grid-cols-3">
             <input
               type="number"
               min={300}

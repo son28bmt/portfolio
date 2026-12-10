@@ -3,48 +3,28 @@ import DOMPurify from 'dompurify';
 import { directVideoUrl, safeUrl, videoEmbedUrl } from './media';
 import { syncCheckboxSelections } from './syncCheckboxSelections';
 
-const ALLOWED_TAGS = ['p', 'br', 'strong', 'em', 'u', 's', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'h4', 'blockquote', 'code', 'pre', 'a', 'img'];
+const ALLOWED_TAGS = ['p', 'br', 'strong', 'em', 'u', 's', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'h4', 'blockquote', 'code', 'pre', 'a', 'img', 'span'];
 const ALLOWED_ATTR = ['href', 'rel', 'target', 'src', 'alt', 'width', 'height', 'style'];
-const textAlignValue = /(?:^|;)\s*text-align\s*:\s*(left|center|right|justify)\s*(?:;|$)/i;
-const exactTextAlign = /^text-align\s*:\s*(left|center|right|justify)$/i;
-
-const sanitizeHook = (_node, data) => {
-  if (!data) return;
-  if (data.attrName === 'style') {
-    const value = String(data.attrValue || '').trim();
-    data.attrValue = exactTextAlign.test(value) ? value.toLowerCase() : '';
-    if (!data.attrValue) data.keepAttr = false;
-  }
-  if (data.attrName === 'href' || data.attrName === 'src') {
-    const value = String(data.attrValue || '').trim();
-    const allowed = data.attrName === 'href'
-      ? /^(?:https?:|mailto:)/i.test(value)
-      : /^(?:https?:|\/uploads\/)/i.test(value);
-    if (!allowed) data.keepAttr = false;
-  }
-};
+const textAlignValue = /^(left|center|right|justify)$/i;
+const fontSizeValue = /^(?:14|16|18|20|24|28|32|36)px$/;
 
 export const cleanRichText = (value) => {
   if (!DOMPurify.isSupported || typeof document === 'undefined') return '';
-  const input = String(value || '').replace(/\sstyle\s*=\s*["']([^"']*)["']/gi, (_match, style) => {
-    const match = String(style).match(textAlignValue);
-    return match ? ` style="text-align:${match[1].toLowerCase()}"` : '';
+  const wrapper = document.createElement('template');
+  wrapper.innerHTML = DOMPurify.sanitize(String(value || ''), {
+    ALLOWED_TAGS,
+    ALLOWED_ATTR,
+    ALLOW_DATA_ATTR: false,
+    FORBID_TAGS: ['script', 'iframe', 'object', 'embed'],
   });
-  DOMPurify.addHook('afterSanitizeAttributes', sanitizeHook);
-  try {
-    const sanitized = DOMPurify.sanitize(input, {
-      ALLOWED_TAGS,
-      ALLOWED_ATTR,
-      ALLOW_DATA_ATTR: false,
-      FORBID_TAGS: ['script', 'iframe', 'object', 'embed'],
-    });
-    const wrapper = document.createElement('template');
-    wrapper.innerHTML = sanitized;
-    wrapper.content.querySelectorAll('a[target="_blank"]').forEach((node) => node.setAttribute('rel', 'noopener noreferrer'));
-    return wrapper.innerHTML;
-  } finally {
-    DOMPurify.removeHook('afterSanitizeAttributes');
-  }
+  wrapper.content.querySelectorAll('[style]').forEach((node) => {
+    const { textAlign, fontSize } = node.style;
+    node.removeAttribute('style');
+    if (textAlignValue.test(textAlign)) node.style.textAlign = textAlign;
+    if (node.matches('span') && fontSizeValue.test(fontSize)) node.style.fontSize = fontSize;
+  });
+  wrapper.content.querySelectorAll('a[target="_blank"]').forEach((node) => node.setAttribute('rel', 'noopener noreferrer'));
+  return wrapper.innerHTML;
 };
 
 export function RichTextBlock({ html, align }) { return <div className="lpr-rich-text" style={{ textAlign: align }} dangerouslySetInnerHTML={{ __html: cleanRichText(html) }} />; }

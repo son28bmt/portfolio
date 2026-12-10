@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Sidebar from './components/Sidebar';
 import GuideList from './pages/Guides/GuideList';
@@ -33,25 +33,51 @@ const ProtectedRoute = ({ children }) => {
   const token = localStorage.getItem('adminToken');
   const { pathname } = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const menuTrigger = useRef(null);
+  const content = useRef(null);
+
+  const closeMenu = () => {
+    setIsMobileMenuOpen(false);
+    requestAnimationFrame(() => menuTrigger.current?.focus());
+  };
+
+  useEffect(() => {
+    content.current?.scrollTo({ top: 0 });
+    setIsMobileMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const onResize = (event) => { if (event.matches) setIsMobileMenuOpen(false); };
+    desktop.addEventListener('change', onResize);
+    return () => desktop.removeEventListener('change', onResize);
+  }, [isMobileMenuOpen]);
 
   if (!token) return <Navigate to="/login" replace />;
 
   return (
-    <div className="flex min-h-screen bg-background text-white relative">
+    <div className="admin-shell">
       {/* Overlay Backdrop cho Mobile */}
       {isMobileMenuOpen && (
         <div 
           className="fixed inset-0 bg-black/50 z-40 lg:hidden backdrop-blur-sm transition-opacity"
-          onClick={() => setIsMobileMenuOpen(false)}
+          onClick={closeMenu}
+          aria-hidden="true"
         />
       )}
 
-      <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
+      <Sidebar isOpen={isMobileMenuOpen} onClose={closeMenu} />
       
-      <div className="flex-grow flex flex-col h-screen overflow-hidden w-full lg:min-w-0">
-        <header className="h-16 border-b border-white/5 flex items-center px-4 lg:px-8 bg-surface/50 backdrop-blur-md shrink-0">
+      <div inert={isMobileMenuOpen || undefined} className="flex min-w-0 flex-1 flex-col">
+        <header className="admin-header border-b border-white/5 bg-surface/50 backdrop-blur-md">
            <button 
-             className="lg:hidden p-2 -ml-2 mr-3 text-white/70 hover:text-white rounded-lg hover:bg-white/5 transition-colors"
+             ref={menuTrigger}
+             type="button"
+             aria-label="Mở menu quản trị"
+             aria-controls="admin-sidebar"
+             aria-expanded={isMobileMenuOpen}
+             className="-ml-2 mr-3 grid size-11 place-items-center rounded-lg text-white/70 transition-colors hover:bg-white/5 hover:text-white lg:hidden"
              onClick={() => setIsMobileMenuOpen(true)}
            >
              <Menu className="w-6 h-6" />
@@ -61,7 +87,7 @@ const ProtectedRoute = ({ children }) => {
               <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-[10px] font-bold">A</div>
            </div>
         </header>
-        <main className={`flex-grow w-full ${pathname === '/live-chat' ? 'min-h-0 overflow-hidden p-0' : 'overflow-y-auto p-4 lg:p-8'}`}>
+        <main ref={content} className={`admin-main ${pathname === '/live-chat' ? 'admin-main-chat' : 'p-4 lg:p-8'}`}>
           {children}
         </main>
       </div>

@@ -1,5 +1,6 @@
 const sanitizeHtml = require('sanitize-html');
 const slugify = require('../utils/slugify');
+const richTextStyles = require('../utils/richTextStyles');
 const { Op } = require('sequelize');
 const { createPostRevision, listPostRevisions } = require('./post-revision.service');
 
@@ -24,9 +25,7 @@ const sanitizeContent = (value) => sanitizeHtml(String(value || ''), {
     iframe: ['src', 'width', 'height', 'title', 'allow', 'allowfullscreen', 'frameborder', 'loading', 'referrerpolicy'],
   },
   allowedClasses: { '*': [/^ql-/, /^cms-image$/] },
-  allowedStyles: {
-    '*': { 'text-align': [/^(left|center|right|justify)$/] },
-  },
+  allowedStyles: richTextStyles,
   allowedSchemes: ['http', 'https', 'mailto'],
   allowedSchemesByTag: { a: ['http', 'https', 'mailto'], img: ['https'], iframe: ['https'] },
   allowedIframeHostnames: ['youtube.com', 'www.youtube.com', 'youtube-nocookie.com', 'www.youtube-nocookie.com'],

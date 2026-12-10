@@ -28,8 +28,8 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-background">
-      <div className="max-w-md w-full glass p-8 rounded-[32px] space-y-8">
+    <div className="admin-login flex min-h-[100dvh] items-center justify-center bg-background px-4 py-6">
+      <div className="glass w-full max-w-md space-y-6 rounded-[24px] p-5 sm:space-y-8 sm:p-8">
         <div className="text-center">
           <div className="w-16 h-16 bg-primary/20 text-primary rounded-2xl flex items-center justify-center mx-auto mb-4 border border-primary/20">
             <Sparkles className="w-8 h-8" />

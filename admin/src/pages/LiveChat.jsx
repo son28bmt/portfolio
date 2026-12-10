@@ -8,6 +8,7 @@ import {
   Circle, 
   Headphones, 
   ChevronRight,
+  ArrowLeft,
   ShieldCheck,
   Search,
   Bell,
@@ -215,6 +216,7 @@ const LiveChat = () => {
     setIsLoadingHistory(true);
     try {
       const { data } = await api.get(`/chat/history/${guestId}`);
+      if (activeChatIdRef.current !== guestId) return;
       const sessionHasQuestion = sessions.find(s => s.guestId === guestId)?.lastMessageType === 'guide_question';
       let lastQuestionId = null;
       if (sessionHasQuestion) {
@@ -241,6 +243,7 @@ const LiveChat = () => {
         } : session));
       }
       const purchaseResponse = await api.get(`/chat/purchase-status/${guestId}`);
+      if (activeChatIdRef.current !== guestId) return;
       setPurchase(purchaseResponse.data);
       setPurchaseForm({
         purchaseStatus: purchaseResponse.data.purchaseStatus || 'unknown',
@@ -254,7 +257,7 @@ const LiveChat = () => {
     } catch (err) {
       console.error('Failed to load history:', err);
     } finally {
-      setIsLoadingHistory(false);
+      if (activeChatIdRef.current === guestId) setIsLoadingHistory(false);
     }
   };
 
@@ -320,13 +323,16 @@ const LiveChat = () => {
   const activeSession = sessions.find(s => s.guestId === activeChatId);
 
   return (
-    <div className="h-[calc(100vh-4rem)] min-h-0 w-full flex flex-col lg:flex-row gap-4 px-4 py-4 lg:px-5">
-      <div className="w-full lg:w-[21rem] xl:w-[23rem] min-w-0 flex flex-col gap-4 border-r border-white/5 pr-0 lg:pr-4 shrink-0">
+    <div className="flex h-full min-h-0 w-full flex-col gap-3 px-3 py-3 lg:flex-row lg:gap-4 lg:px-5 lg:py-4">
+      <div className={`${activeSession ? 'hidden lg:flex' : 'flex'} min-h-0 w-full min-w-0 shrink-0 flex-col gap-2 lg:w-[19rem] lg:gap-4 lg:border-r lg:border-white/5 lg:pr-4 xl:w-[23rem]`}>
         <div className="flex items-center justify-between mb-2">
           <h1 className="text-xl md:text-2xl font-black flex items-center gap-3 uppercase tracking-tighter">
              Live <span className="text-primary italic">Support</span>
           </h1>
           <button 
+            type="button"
+            aria-label="Thông báo hội thoại"
+            aria-pressed={isNotificationsEnabled}
             onClick={() => setIsNotificationsEnabled(!isNotificationsEnabled)}
             className={`p-2.5 rounded-2xl border transition-all ${isNotificationsEnabled ? 'bg-primary/10 border-primary/20 text-primary' : 'bg-white/5 border-white/10 text-white/20'}`}
           >
@@ -338,6 +344,7 @@ const LiveChat = () => {
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/20" />
           <input 
             type="text" 
+            aria-label="Tìm kiếm khách hàng"
             placeholder="Tìm kiếm khách hàng..."
             value={searchTerm}
             onChange={e => setSearchTerm(e.target.value)}
@@ -345,7 +352,7 @@ const LiveChat = () => {
           />
         </div>
 
-        <div className="flex-grow overflow-y-auto space-y-2.5 custom-scrollbar pr-2">
+        <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto overscroll-contain custom-scrollbar">
           {filteredSessions.length === 0 ? (
             <div className="text-center py-20 border border-dashed border-white/5 rounded-[40px] text-white/10 text-xs uppercase tracking-widest font-bold">
               {isLoadingSessions ? 'Đang tải hội thoại...' : sessionLoadError ? <div className="space-y-3 px-5 normal-case tracking-normal"><p className="text-red-300">{sessionLoadError}</p><button type="button" onClick={retryLoadSessions} className="rounded-lg border border-white/15 px-3 py-2 text-white/70 hover:bg-white/5">Thử tải lại</button></div> : 'Chưa có hội thoại'}
@@ -385,7 +392,7 @@ const LiveChat = () => {
         </div>
       </div>
 
-      <div className="min-w-0 flex-1 flex flex-col glass rounded-[28px] border border-white/5 overflow-hidden shadow-2xl relative">
+      <div className={`${activeSession ? 'flex' : 'hidden lg:flex'} relative min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-white/5 glass`}>
         <AnimatePresence mode="wait">
           {activeSession ? (
             <motion.div 
@@ -393,17 +400,20 @@ const LiveChat = () => {
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
-              className="flex-grow flex flex-col h-full"
+              className="flex h-full min-h-0 flex-col"
             >
-              <div className="p-5 md:p-6 border-b border-white/5 bg-white/[0.02] flex items-center justify-between backdrop-blur-3xl">
-                <div className="flex items-center gap-5">
-                  <div className="w-14 h-14 rounded-[24px] bg-primary/10 border border-primary/20 flex items-center justify-center text-primary font-black text-xl shadow-lg">
+              <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-white/5 bg-white/[0.02] p-2 lg:p-5">
+                <div className="flex min-w-0 flex-1 items-center gap-2 lg:gap-4">
+                  <button type="button" aria-label="Về danh sách hội thoại" className="grid size-11 shrink-0 place-items-center rounded-lg hover:bg-white/10 lg:hidden" onClick={() => setActiveChatId(null)}>
+                    <ArrowLeft aria-hidden="true" size={19} />
+                  </button>
+                  <div className="hidden size-12 shrink-0 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10 text-lg font-black text-primary sm:flex">
                     {activeSession.name?.charAt(0).toUpperCase()}
                   </div>
-                  <div>
-                    <h3 className="font-black text-lg md:text-xl uppercase tracking-tighter">{activeSession.name}</h3>
-                    <p className="text-[11px] text-white/40 flex items-center gap-2 font-medium">
-                      <ShieldCheck className="w-3.5 h-3.5 text-green-400" /> {activeSession.email} • {activeChatId}
+                  <div className="min-w-0">
+                    <h3 className="truncate text-sm font-bold md:text-lg">{activeSession.name || 'Khách'}</h3>
+                    <p className="truncate text-[11px] font-medium text-white/55">
+                      <ShieldCheck className="mr-1 inline size-3 text-green-400" /> {activeSession.email || activeChatId}
                     </p>
                     <p className="mt-2 text-xs font-bold uppercase tracking-wider">
                       {purchase?.purchaseStatus === 'purchased' ? <span className="text-emerald-300">Đã mua</span> : purchase?.purchaseStatus === 'not_purchased' ? <span className="text-amber-300">Chưa mua</span> : <span className="text-white/40">Chưa xác định</span>}
@@ -411,27 +421,23 @@ const LiveChat = () => {
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-3">
-                   <div className="hidden md:flex flex-col text-right mr-4">
-                      <div className="text-[9px] text-white/20 font-bold uppercase tracking-widest">Connection</div>
-                      <div className="text-[10px] text-green-400 font-black uppercase">Established</div>
-                   </div>
-                   {!activeSession.isAccountChat && <button type="button" onClick={completeGuestSupport} title="Kết thúc hỗ trợ và xóa hội thoại guest sau 10 phút" className="rounded-[18px] border border-amber-300/20 bg-amber-300/10 px-3 py-2 text-[10px] font-bold uppercase text-amber-200 hover:bg-amber-300/20">
-                      <CheckCircle2 className="mr-1 inline h-3.5 w-3.5" />Đã hỗ trợ xong
+                <div className="flex shrink-0 items-center gap-1 lg:gap-2">
+                   {!activeSession.isAccountChat && <button type="button" onClick={completeGuestSupport} aria-label="Đã hỗ trợ xong" title="Kết thúc hỗ trợ và xóa hội thoại guest sau 10 phút" className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-xl border border-amber-300/20 bg-amber-300/10 px-2 text-xs font-bold text-amber-200 hover:bg-amber-300/20">
+                      <CheckCircle2 aria-hidden="true" className="size-4" /><span className="hidden xl:inline">Đã hỗ trợ xong</span>
                    </button>}
                     <button
                       type="button"
                       onClick={() => setShowCustomerMeta(value => !value)}
                       aria-label={showCustomerMeta ? 'Ẩn thông tin khách hàng' : 'Hiện thông tin khách hàng'}
                       title={showCustomerMeta ? 'Ẩn thông tin khách hàng' : 'Hiện thông tin khách hàng'}
-                      className={`w-12 h-12 rounded-[20px] flex items-center justify-center transition-all border shadow-lg ${showCustomerMeta ? 'bg-primary/15 border-primary/30 text-primary' : 'bg-white/5 border-white/5 text-white/20 hover:bg-white/10'}`}
+                      className={`grid size-11 place-items-center rounded-xl border transition-colors ${showCustomerMeta ? 'bg-primary/15 border-primary/30 text-primary' : 'bg-white/5 border-white/5 text-white/60 hover:bg-white/10'}`}
                     >
                        <MoreVertical className="w-5 h-5" />
                    </button>
                 </div>
               </div>
 
-              <div className="min-h-0 flex-1 p-5 md:p-7 overflow-y-auto space-y-6 custom-scrollbar bg-black/10">
+              <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain bg-black/10 p-3 custom-scrollbar md:p-6">
                 {(completionNotice || activeSession.guestCleanupAt) && <p className="rounded-xl border border-amber-300/20 bg-amber-300/10 px-3 py-2 text-xs text-amber-100">{completionNotice || `Đã kết thúc hỗ trợ. Hội thoại guest sẽ được xóa lúc ${new Date(activeSession.guestCleanupAt).toLocaleTimeString()}.`}</p>}
                 {isLoadingHistory && (
                   <div className="flex justify-center py-10">
@@ -440,7 +446,7 @@ const LiveChat = () => {
                 )}
                 {messages.map((msg, i) => (
                   <div key={i} className={`flex ${msg.role === 'admin' ? 'justify-end' : 'justify-start'} animate-in slide-in-from-bottom-4 duration-500`}>
-                  <div className="max-w-[85%] md:max-w-[70%] space-y-2">
+                  <div className="max-w-[88%] space-y-2 break-words md:max-w-[70%]">
                       <div className={`p-4 md:p-5 rounded-[30px] text-[13px] md:text-sm leading-relaxed shadow-xl border ${
                         msg.role === 'admin' 
                         ? 'bg-primary text-white rounded-tr-none border-white/10' 
@@ -458,7 +464,7 @@ const LiveChat = () => {
                 <div ref={messagesEndRef} />
               </div>
 
-              {showCustomerMeta && <form onSubmit={savePurchaseStatus} className="border-t border-white/5 bg-white/[0.02] p-4 space-y-3">
+              {showCustomerMeta && <form onSubmit={savePurchaseStatus} className="max-h-[35dvh] shrink-0 space-y-3 overflow-y-auto overscroll-contain border-t border-white/5 bg-white/[0.02] p-3">
                 <div className="grid gap-3 md:grid-cols-3">
                   <select value={purchaseForm.purchaseStatus} onChange={e => setPurchaseForm(f => ({ ...f, purchaseStatus: e.target.value }))} className="rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-xs">
                     <option value="unknown">Chưa xác định</option><option value="purchased">Đã mua</option><option value="not_purchased">Chưa mua</option>
@@ -470,21 +476,23 @@ const LiveChat = () => {
                 {purchaseError && <p className="text-xs text-red-300">{purchaseError}</p>}
               </form>}
 
-              <div className="p-4 md:p-5 bg-white/[0.03] border-t border-white/5 backdrop-blur-3xl shrink-0">
+              <div className="shrink-0 border-t border-white/5 bg-white/[0.03] p-2 md:p-4">
                 {replyTarget && <div className="mb-3 flex items-center justify-between gap-3 rounded-lg border border-secondary/30 bg-secondary/10 px-3 py-2 text-xs"><span>Đang phản hồi yêu cầu #{replyTarget.questionSnapshot?.requestNumber || String(replyTarget.id || '').replace(/-/g, '').slice(-8).toUpperCase()}{replyTarget.guideContext?.title ? ` từ bài ${replyTarget.guideContext.title}` : ''}</span><button type="button" onClick={() => setReplyTarget(null)} aria-label="Hủy phản hồi" className="text-white/60 hover:text-white">×</button></div>}
-                <form onSubmit={handleSend} className="flex gap-4 items-center">
-                  <div className="flex-grow bg-black/40 border border-white/10 rounded-[28px] focus-within:border-primary/50 transition-all duration-500 px-2 group">
+                <form onSubmit={handleSend} className="flex items-center gap-2">
+                  <div className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/40 focus-within:border-primary/50">
                     <input 
                       type="text" 
                       value={input}
                       onChange={e => setInput(e.target.value)}
-                      placeholder="Type a premium response..."
-                      className="w-full bg-transparent px-6 py-5 text-sm outline-none placeholder:text-white/5 font-medium"
+                      aria-label="Nội dung trả lời"
+                      placeholder="Nhập tin nhắn…"
+                      className="min-h-11 w-full bg-transparent px-3 py-2 text-sm font-medium outline-none placeholder:text-white/35"
                     />
                   </div>
                   <button 
                     type="submit"
-                    className="w-16 h-16 bg-primary text-white rounded-[28px] flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-[0_20px_40px_-10px_rgba(var(--primary-rgb),0.5)] group overflow-hidden relative border border-white/10"
+                    aria-label="Gửi tin nhắn"
+                    className="group relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl border border-white/10 bg-primary text-white"
                   >
                     <Send className="w-6 h-6 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform duration-500" />
                     <div className="absolute inset-0 bg-gradient-to-tr from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />

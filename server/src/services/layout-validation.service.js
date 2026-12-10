@@ -1,5 +1,6 @@
 const { z } = require('zod');
 const sanitizeHtml = require('sanitize-html');
+const richTextStyles = require('../utils/richTextStyles');
 
 const GRID_COLUMNS = 12;
 const MAX_BLOCKS = 100;
@@ -148,11 +149,11 @@ const sanitizeRichText = (value) => {
   if (typeof value !== 'string') throw new Error('richText phải là chuỗi HTML.');
   if (Buffer.byteLength(value, 'utf8') > 100 * 1024) throw new Error('richText không được vượt quá 100 KB.');
   return sanitizeHtml(value, {
-    allowedTags: ['p', 'br', 'strong', 'em', 'u', 's', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'h4', 'blockquote', 'code', 'pre', 'a', 'img'],
+    allowedTags: ['p', 'br', 'strong', 'em', 'u', 's', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'h4', 'blockquote', 'code', 'pre', 'a', 'img', 'span'],
     allowedAttributes: { a: ['href', 'rel', 'target'], img: ['src', 'alt', 'width', 'height'], '*': ['style'] },
     allowedSchemes: ['http', 'https', 'mailto'],
     allowedSchemesByTag: { a: ['http', 'https', 'mailto'], img: ['http', 'https'] },
-    allowedStyles: { '*': { 'text-align': [/^(left|center|right|justify)$/] } },
+    allowedStyles: richTextStyles,
     transformTags: {
       a: (tagName, attribs) => ({ tagName, attribs: { ...attribs, rel: 'noopener noreferrer', target: '_blank' } }),
       img: (tagName, attribs) => {

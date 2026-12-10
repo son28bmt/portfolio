@@ -235,29 +235,29 @@ const TabOrders = ({ setError, setNotice, refreshKey }) => {
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-white/10 bg-white/5">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-white/10 bg-white/5 text-xs uppercase text-white/60">
-            <tr>
-              <th className="px-4 py-3 font-semibold">Mã đơn</th>
-              <th className="px-4 py-3 font-semibold">Email</th>
-              <th className="px-4 py-3 font-semibold">Sản phẩm</th>
-              <th className="px-4 py-3 font-semibold">Tiền thu</th>
-              <th className="px-4 py-3 font-semibold">Thanh toán</th>
-              <th className="px-4 py-3 font-semibold">Xử lý đơn</th>
-              <th className="px-4 py-3 font-semibold">Mã chuyển khoản</th>
-              <th className="px-4 py-3 text-right font-semibold">Thao tác</th>
+        <table role="table" className="admin-records w-full text-left text-sm">
+          <thead role="rowgroup" className="border-b border-white/10 bg-white/5 text-xs uppercase text-white/60">
+            <tr role="row">
+              <th role="columnheader" scope="col" className="px-4 py-3 font-semibold">Mã đơn</th>
+              <th role="columnheader" scope="col" className="px-4 py-3 font-semibold">Email</th>
+              <th role="columnheader" scope="col" className="px-4 py-3 font-semibold">Sản phẩm</th>
+              <th role="columnheader" scope="col" className="px-4 py-3 font-semibold">Tiền thu</th>
+              <th role="columnheader" scope="col" className="px-4 py-3 font-semibold">Thanh toán</th>
+              <th role="columnheader" scope="col" className="px-4 py-3 font-semibold">Xử lý đơn</th>
+              <th role="columnheader" scope="col" className="px-4 py-3 font-semibold">Mã chuyển khoản</th>
+              <th role="columnheader" scope="col" className="px-4 py-3 text-right font-semibold">Thao tác</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/5">
+          <tbody role="rowgroup" className="divide-y divide-white/5">
             {orders.map((item) => {
               const isSupplierOrder = item.fulfillmentSource === 'supplier_api';
               const handlingGuide = getHandlingGuide(item);
 
               return (
-                <tr key={item.id} className="transition-colors hover:bg-white/5">
-                  <td className="px-4 py-3 font-bold text-white">#{item.id}</td>
-                  <td className="px-4 py-3 text-white/90">{item.email}</td>
-                  <td className="px-4 py-3">
+                <tr role="row" key={item.id} className="transition-colors hover:bg-white/5">
+                  <td role="cell" data-label="Mã đơn" data-mobile-wide="" className="px-4 py-3 font-bold text-white">#{item.id}</td>
+                  <td role="cell" data-label="Email" className="px-4 py-3 text-white/90">{item.email}</td>
+                  <td role="cell" data-label="Sản phẩm" className="px-4 py-3">
                     <div className="font-medium text-primary">{item.product?.name || '-'}</div>
                     {handlingGuide && (
                       <div
@@ -272,8 +272,8 @@ const TabOrders = ({ setError, setNotice, refreshKey }) => {
                       </div>
                     )}
                   </td>
-                  <td className="px-4 py-3 font-bold text-emerald-400">{formatVnd(item.amount)}</td>
-                  <td className="px-4 py-3">
+                  <td role="cell" data-label="Tiền thu" className="px-4 py-3 font-bold text-emerald-400">{formatVnd(item.amount)}</td>
+                  <td role="cell" data-label="Thanh toán" className="px-4 py-3">
                     <select
                       value={item.status}
                       onChange={(e) => updateOrderStatus(item, e.target.value)}
@@ -290,7 +290,7 @@ const TabOrders = ({ setError, setNotice, refreshKey }) => {
                       <option value="failed">Thất bại</option>
                     </select>
                   </td>
-                  <td className="px-4 py-3">
+                  <td role="cell" data-label="Xử lý đơn" className="px-4 py-3">
                     <div className="space-y-2">
                       <span
                         className={`inline-flex rounded-lg px-2 py-1 text-xs font-bold ${
@@ -312,8 +312,8 @@ const TabOrders = ({ setError, setNotice, refreshKey }) => {
                       )}
                     </div>
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs text-white/50">{item.payment_ref}</td>
-                  <td className="px-4 py-3">
+                  <td role="cell" data-label="Mã chuyển khoản" className="px-4 py-3 font-mono text-xs text-white/50">{item.payment_ref}</td>
+                  <td role="cell" data-label="Thao tác" data-mobile-wide="" className="px-4 py-3">
                     <div className="flex justify-end gap-2">
                       {isSupplierOrder && (
                         <button
@@ -343,8 +343,8 @@ const TabOrders = ({ setError, setNotice, refreshKey }) => {
             })}
 
             {orders.length === 0 && (
-              <tr>
-                <td colSpan="8" className="px-4 py-8 text-center text-white/40">
+              <tr role="row">
+                <td role="cell" colSpan="8" className="px-4 py-8 text-center text-white/40">
                   Chưa có đơn hàng nào trên hệ thống.
                 </td>
               </tr>

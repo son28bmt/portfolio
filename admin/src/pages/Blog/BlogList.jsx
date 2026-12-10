@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { toast } from '../../../../shared/notifications/toast.js';
 import { Link } from 'react-router-dom';
 import api from '../../services/api';
 import {
@@ -50,16 +51,17 @@ const BlogList = () => {
 
   const handleDelete = async (id) => {
     if (!window.confirm('Bạn có chắc muốn xóa bài viết này?')) return;
-
+    const notice = toast.loading('Đang xóa bài viết…');
     try {
       await api.delete(`/blog/${id}`);
+      notice.success('Đã xóa bài viết.');
       if (posts.length === 1 && page > 1) {
         setPage(page - 1);
       } else {
         fetchPosts(page);
       }
     } catch (err) {
-      alert('Lỗi khi xóa: ' + (err.response?.data?.message || err.message));
+      notice.error('Không thể xóa bài viết: ' + (err.response?.data?.message || err.message));
     }
   };
 
@@ -101,19 +103,19 @@ const BlogList = () => {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="bg-white/5 text-[10px] uppercase tracking-widest text-white/40 font-bold border-b border-white/5">
-                <th className="px-8 py-4">Tiêu đề</th>
-                <th className="px-8 py-4">Ngày đăng</th>
-                <th className="px-8 py-4">Thẻ</th>
-                <th className="px-8 py-4 text-right">Thao tác</th>
+          <table role="table" className="admin-records w-full text-left border-collapse">
+            <thead role="rowgroup">
+              <tr role="row" className="bg-white/5 text-[10px] uppercase tracking-widest text-white/40 font-bold border-b border-white/5">
+                <th role="columnheader" scope="col" className="px-8 py-4">Tiêu đề</th>
+                <th role="columnheader" scope="col" className="px-8 py-4">Ngày đăng</th>
+                <th role="columnheader" scope="col" className="px-8 py-4">Thẻ</th>
+                <th role="columnheader" scope="col" className="px-8 py-4 text-right">Thao tác</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody role="rowgroup" className="divide-y divide-white/5">
               {loading ? (
-                <tr>
-                  <td colSpan="4" className="px-8 py-20 text-center text-white/20">
+                <tr role="row">
+                  <td role="cell" colSpan="4" className="px-8 py-20 text-center text-white/20">
                     Đang tải dữ liệu...
                   </td>
                 </tr>
@@ -121,8 +123,8 @@ const BlogList = () => {
                 posts.map((post) => {
                   const tags = parseJsonArray(post.tags);
                   return (
-                    <tr key={post.id} className="hover:bg-white/[0.02] transition-colors group">
-                      <td className="px-8 py-6">
+                    <tr role="row" key={post.id} className="hover:bg-white/[0.02] transition-colors group">
+                      <td role="cell" data-label="Tiêu đề" data-mobile-wide="" className="px-8 py-6">
                         <div className="flex items-center gap-4">
                           <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 overflow-hidden shrink-0">
                             {post.image ? (
@@ -139,12 +141,12 @@ const BlogList = () => {
                           </div>
                         </div>
                       </td>
-                      <td className="px-8 py-6">
+                      <td role="cell" data-label="Ngày đăng" className="px-8 py-6">
                         <span className="text-xs text-white/60 flex items-center gap-2">
                           <Calendar className="w-3 h-3" /> {post.date || new Date().toLocaleDateString()}
                         </span>
                       </td>
-                      <td className="px-8 py-6">
+                      <td role="cell" data-label="Thẻ" className="px-8 py-6">
                         <div className="flex gap-1 flex-wrap">
                           {tags.map((t, i) => (
                             <span key={`${post.id}-${i}`} className="text-[10px] text-secondary bg-secondary/10 px-2 py-0.5 rounded-md font-bold">
@@ -153,8 +155,8 @@ const BlogList = () => {
                           ))}
                         </div>
                       </td>
-                      <td className="px-8 py-6 text-right">
-                        <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <td role="cell" data-label="Thao tác" data-mobile-wide="" className="px-8 py-6 text-right">
+                        <div className="admin-record-actions flex items-center justify-end gap-2 transition-opacity">
                           <Link to={`/blog/edit/${post.id}`} className="p-2 hover:bg-white/5 rounded-lg text-white/40 hover:text-white transition-all">
                             <Edit className="w-4 h-4" />
                           </Link>
@@ -170,8 +172,8 @@ const BlogList = () => {
                   );
                 })
               ) : (
-                <tr>
-                  <td colSpan="4" className="px-8 py-20 text-center text-white/20">
+                <tr role="row">
+                  <td role="cell" colSpan="4" className="px-8 py-20 text-center text-white/20">
                     Chưa có bài viết nào
                   </td>
                 </tr>

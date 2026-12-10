@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { toast } from '../../../../shared/notifications/toast.js';
 import { motion, AnimatePresence } from 'framer-motion'; // eslint-disable-line no-unused-vars
 import { 
   MessageSquare, 
@@ -280,7 +281,7 @@ const FloatingChat = () => {
 
     // Check turnstile before sending
     if (!turnstileToken) {
-      alert("Hệ thống đang kiểm tra bảo mật (Anti-Bot)... Vui lòng đợi 1 giây rồi thử lại!");
+      toast.info("Hệ thống đang kiểm tra bảo mật (Anti-Bot)... Vui lòng đợi 1 giây rồi thử lại!");
       return;
     }
 
