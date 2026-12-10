@@ -118,6 +118,7 @@ const syncTopupCatalogToMarketplace = async (input = {}) => {
         sourceConfig: buildProductSourceConfig({
           sourceType: FULFILLMENT_SOURCES.SUPPLIER_API,
           sourceConfig: {
+            storefront: existingProduct?.sourceConfig?.storefront,
             supplierKind: 'topup',
             providerCode: 'card_partner',
             serviceCode: valueItem.serviceCode,

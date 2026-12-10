@@ -120,6 +120,7 @@ const syncCardCatalogToMarketplace = async (input = {}) => {
         sourceConfig: buildProductSourceConfig({
           sourceType: FULFILLMENT_SOURCES.SUPPLIER_API,
           sourceConfig: {
+            storefront: existingProduct?.sourceConfig?.storefront,
             supplierKind: SUPPLIER_KINDS.DIGITAL_CODE,
             providerCode: 'card_partner',
             cardProviderCode: 'card_partner',

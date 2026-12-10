@@ -26,8 +26,10 @@ const {
 } = require('../services/marketplace-fulfillment.service');
 const {
   getMarketplaceSectionStatus,
+  resolveSectionKeyForProduct,
   saveMarketplaceSectionStatus,
 } = require('../services/marketplace-section-status.service');
+const { buildStorefrontCatalog, paginateCatalog, storefrontFields, storefrontSummary } = require('../services/storefront-catalog');
 const { listSmmServices, getSmmBalance } = require('../services/smm-panel.service');
 const { listCardProducts, listTopupProducts, getCardBalance } = require('../services/card-partner.service');
 const { addClient } = require('../services/sse.service');
@@ -67,6 +69,31 @@ const publicGetProducts = async (req, res) => {
   }
 };
 
+const publicGetCatalog = async (req, res) => {
+  try {
+    const [products, sections] = await Promise.all([listPublicProducts(), getMarketplaceSectionStatus()]);
+    const groups = buildStorefrontCatalog(products, sections, resolveSectionKeyForProduct);
+    return res.json(paginateCatalog(groups, sections, req.query));
+  } catch (error) {
+    return handleError(res, error);
+  }
+};
+
+const publicGetCatalogProduct = async (req, res) => {
+  try {
+    const [products, sections] = await Promise.all([listPublicProducts(), getMarketplaceSectionStatus()]);
+    const groups = buildStorefrontCatalog(products, sections, resolveSectionKeyForProduct);
+    const slug = req.params.slug;
+    const productId = slug.match(/-p(\d+)$/)?.[1];
+    const group = groups.find(item => item.slug === slug)
+      || (productId && groups.find(item => item.options.some(option => String(option.id) === productId)));
+    if (!group) return res.status(404).json({ message: 'Không tìm thấy sản phẩm.' });
+    return res.json({ ...storefrontSummary(group), options: group.options, maintenanceMessage: group.enabled ? '' : sections[group.section]?.message });
+  } catch (error) {
+    return handleError(res, error);
+  }
+};
+
 const publicGetPaymentAccounts = async (req, res) => {
   try {
     const config = await getEffectivePaymentConfig();
@@ -95,11 +122,13 @@ const publicCreateOrder = async (req, res) => {
       quantity,
       comments,
       bankKey,
+      expectedAmount,
     } = req.body || {};
     const result = await createOrderIntent({
       email,
       productId: productIdFromClient ?? productId,
       bankKey,
+      expectedAmount,
       orderInput: {
         targetLink,
         quantity,
@@ -251,7 +280,7 @@ const adminCreateProduct = async (req, res) => {
       categoryId: cleanCategoryId,
       quantity: 0,
       sourceType,
-      sourceConfig,
+      sourceConfig: { ...sourceConfig, storefront: storefrontFields(req.body?.storefront ?? sourceConfig.storefront) },
     });
 
     return res.status(201).json(product);
@@ -279,6 +308,15 @@ const adminUpdateProduct = async (req, res) => {
         sourceType: payload.sourceType,
         sourceConfig: req.body?.sourceConfig ?? product.sourceConfig,
       });
+    }
+    const previousStorefront = buildProductSourceConfig({ sourceType: product.sourceType, sourceConfig: product.sourceConfig }).storefront;
+    if (req.body.storefront !== undefined) {
+      payload.sourceConfig = {
+        ...(payload.sourceConfig || buildProductSourceConfig({ sourceType: product.sourceType, sourceConfig: product.sourceConfig })),
+        storefront: storefrontFields({ ...previousStorefront, ...req.body.storefront }),
+      };
+    } else if (payload.sourceConfig && previousStorefront) {
+      payload.sourceConfig.storefront = previousStorefront;
     }
     if (req.body.category_id !== undefined || req.body.categoryId !== undefined) {
       payload.categoryId = toInt(req.body.category_id ?? req.body.categoryId);
@@ -794,6 +832,8 @@ const adminDeleteAllTopupProducts = async (req, res) => {
 };
 
 module.exports = {
+  publicGetCatalog,
+  publicGetCatalogProduct,
   publicGetProducts,
   publicGetPaymentAccounts,
   publicGetSectionStatus,

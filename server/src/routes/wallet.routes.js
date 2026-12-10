@@ -83,6 +83,7 @@ router.post('/checkout', checkoutLimiter, async (req, res) => {
   try {
     const data = await walletCheckout(req.user.id, {
       productId: req.body?.productId,
+      expectedAmount: req.body?.expectedAmount,
       orderInput: {
         targetLink: req.body?.targetLink,
         quantity: req.body?.quantity,

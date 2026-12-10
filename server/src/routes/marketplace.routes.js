@@ -50,6 +50,8 @@ const adminLoginLimiter = rateLimit({
 router.get("/payment-accounts", controller.publicGetPaymentAccounts);
 router.get("/section-status", controller.publicGetSectionStatus);
 router.get("/products", controller.publicGetProducts);
+router.get("/catalog", controller.publicGetCatalog);
+router.get("/catalog/:slug", controller.publicGetCatalogProduct);
 router.post("/orders", orderLimiter, verifyTurnstile, controller.publicCreateOrder);
 router.get("/orders/:payment_ref/status", controller.publicGetOrderStatus);
 router.get("/orders/:payment_ref", controller.publicGetOrderSummary);

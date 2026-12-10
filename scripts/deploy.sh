@@ -94,6 +94,10 @@ log "Build frontend apps"
 log "Generate sitemap from published database content"
 pushd "$SERVER_DIR" >/dev/null
 npm run sitemap
+STOREFRONT_CATALOG_FILE="$(mktemp)"
+export STOREFRONT_CATALOG_FILE
+trap 'rm -f -- "$STOREFRONT_CATALOG_FILE"' EXIT
+node scripts/export-storefront.js "$STOREFRONT_CATALOG_FILE"
 popd >/dev/null
 
 pushd "$CLIENT_DIR" >/dev/null

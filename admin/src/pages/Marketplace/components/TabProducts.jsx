@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pencil, Trash2 } from 'lucide-react';
+import { FileText, Pencil, Trash2 } from 'lucide-react';
 import api from '../../../services/api';
 
 const formatVnd = (value) =>
@@ -29,7 +29,31 @@ const emptyForm = {
   cardValue: '',
   currencyCode: 'VND',
   allowsQuantity: false,
+  storefront: {},
 };
+
+const storefrontInputs = [
+  ['displayName', 'Tên hiển thị', 160], ['groupKey', 'Slug nhóm (dùng chung cho các gói cùng nhóm)', 100],
+  ['facet', 'Nhãn bộ lọc phụ', 100], ['image', 'URL ảnh HTTPS', 1000, 'url'],
+  ['summary', 'Mô tả ngắn trên thẻ sản phẩm', 300], ['terms', 'Thời hạn, điều kiện sử dụng và nhận hàng', 2500, 'textarea'],
+  ['seoTitle', 'Tiêu đề SEO', 100], ['seoDescription', 'Mô tả SEO', 180],
+];
+
+function StorefrontFields({ value, onChange }) {
+  return <div className="grid gap-3 md:grid-cols-2">
+    {storefrontInputs.map(([key, label, maxLength, type]) => {
+      const props = {
+        maxLength,
+        value: value[key] || '',
+        onChange: event => onChange({ ...value, [key]: event.target.value }),
+        className: 'w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm focus:border-primary focus:outline-none',
+      };
+      return <label key={key} className="grid gap-1 text-sm text-white/75">
+        {label}{type === 'textarea' ? <textarea rows={2} {...props} /> : <input type={type || 'text'} {...props} />}
+      </label>;
+    })}
+  </div>;
+}
 
 const toNullableNumber = (value) => {
   if (value === '' || value === null || value === undefined) return null;
@@ -59,6 +83,8 @@ const TabProducts = ({ setError, setNotice, refreshKey }) => {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [productForm, setProductForm] = useState(emptyForm);
+  const [showcase, setShowcase] = useState(null);
+  const [savingShowcase, setSavingShowcase] = useState(false);
 
   const fetchData = async () => {
     try {
@@ -136,6 +162,7 @@ const TabProducts = ({ setError, setNotice, refreshKey }) => {
         quantity: 0,
         sourceType: productForm.sourceType,
         sourceConfig: buildSourceConfigPayload(),
+        storefront: productForm.storefront,
       });
 
       setProductForm(emptyForm);
@@ -145,6 +172,23 @@ const TabProducts = ({ setError, setNotice, refreshKey }) => {
       setError(err?.response?.data?.message || 'Không thể tạo sản phẩm.');
     }
   };
+
+  async function saveShowcase(event) {
+    event.preventDefault();
+    setSavingShowcase(true);
+    setError('');
+    setNotice('');
+    try {
+      await api.put(`/admin/products/${showcase.id}`, { storefront: showcase.fields });
+      setShowcase(null);
+      setNotice('Đã cập nhật nội dung cửa hàng và SEO.');
+      await fetchData();
+    } catch (err) {
+      setError(err?.response?.data?.message || 'Không thể lưu nội dung cửa hàng.');
+    } finally {
+      setSavingShowcase(false);
+    }
+  }
 
   const editProduct = async (product) => {
     const nextPrice = window.prompt('Nhập giá bán mới (VND)', product.price);
@@ -387,6 +431,11 @@ const TabProducts = ({ setError, setNotice, refreshKey }) => {
           className="custom-scrollbar min-h-[90px] rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm focus:border-primary focus:outline-none md:col-span-2"
         />
 
+        <details className="rounded-xl border border-white/10 p-3 md:col-span-2">
+          <summary className="cursor-pointer text-sm font-semibold">Nội dung cửa hàng và SEO</summary>
+          <div className="mt-3"><StorefrontFields value={productForm.storefront} onChange={storefront => setProductForm(prev => ({ ...prev, storefront }))} /></div>
+        </details>
+
         <button
           type="submit"
           className="glow rounded-xl bg-primary px-5 py-3 font-bold text-white shadow-lg transition-transform hover:scale-[1.01] active:scale-[0.99] md:col-span-2"
@@ -394,6 +443,15 @@ const TabProducts = ({ setError, setNotice, refreshKey }) => {
           Tạo sản phẩm
         </button>
       </form>
+
+      {showcase && <form id="marketplace-showcase" className="space-y-3 rounded-xl border border-white/15 p-4" onSubmit={saveShowcase}>
+        <h3 className="font-semibold">Nội dung cửa hàng và SEO · {showcase.name}</h3>
+        <StorefrontFields value={showcase.fields} onChange={fields => setShowcase(prev => ({ ...prev, fields }))} />
+        <div className="flex justify-end gap-2">
+          <button type="button" className="rounded-lg border border-white/10 px-4 py-2" disabled={savingShowcase} onClick={() => setShowcase(null)}>Đóng</button>
+          <button type="submit" className="rounded-lg bg-primary px-4 py-2 font-semibold text-white disabled:opacity-50" disabled={savingShowcase}>{savingShowcase ? 'Đang lưu…' : 'Lưu'}</button>
+        </div>
+      </form>}
 
       <div className="overflow-x-auto rounded-xl border border-white/10 bg-white/5">
         <table role="table" className="admin-records w-full text-left text-sm">
@@ -436,6 +494,11 @@ const TabProducts = ({ setError, setNotice, refreshKey }) => {
                   </td>
                   <td role="cell" data-label="Thao tác" data-mobile-wide="" className="px-4 py-3">
                     <div className="flex justify-end gap-2">
+                      <button type="button" disabled={savingShowcase} onClick={() => {
+                        setShowcase({ id: item.id, name: item.name, fields: item.sourceConfig?.storefront || {} });
+                        requestAnimationFrame(() => document.getElementById('marketplace-showcase')?.scrollIntoView({ block: 'center' }));
+                      }} className="rounded-lg border border-white/10 bg-white/5 p-2 text-white/70 hover:bg-white/20"
+                        title="Nội dung và SEO" aria-label={`Sửa nội dung và SEO của ${item.name}`}><FileText className="h-4 w-4" /></button>
                       <button
                         onClick={() => editProduct(item)}
                         className="rounded-lg border border-white/10 bg-white/5 p-2 text-white/70 transition-all hover:bg-white/20 hover:text-white"

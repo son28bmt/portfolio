@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion'; // eslint-disable-line no-unused-vars
 import Home from '../pages/Home';
@@ -11,9 +11,6 @@ import BlogDetail from '../pages/BlogDetail';
 import Contact from '../pages/Contact';
 import Playground from '../pages/Playground';
 import Donate from '../pages/Donate';
-import Marketplace from '../pages/Marketplace';
-import MarketplaceCards from '../pages/MarketplaceCards';
-import MarketplaceHome from '../pages/MarketplaceHome';
 import Terms from '../pages/Terms';
 import Privacy from '../pages/Privacy';
 import LayoutPostDetail from '../pages/LayoutPostDetail';
@@ -21,6 +18,9 @@ import Login from '../pages/Login';
 import Register from '../pages/Register';
 import Account from '../pages/Account';
 import { useAuth } from '../context/AuthContext';
+import { catalogPath } from '../pages/storefrontConfig.js';
+
+const Storefront = lazy(() => import('../pages/Storefront.jsx'));
 
 const PageTransition = ({ children }) => (
   <motion.div
@@ -64,53 +64,14 @@ const AppRoutes = () => {
         <Route path="/blog/:id" element={<PageTransition><BlogDetail /></PageTransition>} />
         <Route path="/bai-viet/:id" element={<PageTransition><LayoutPostDetail /></PageTransition>} />
         <Route path="/lien-he" element={<PageTransition><Contact /></PageTransition>} />
-        <Route path="/cua-hang" element={<PageTransition><MarketplaceHome /></PageTransition>} />
-        <Route
-          path="/cua-hang/dich-vu"
-          element={
-            <PageTransition>
-              <Marketplace
-                catalogMode="supplier"
-                breadcrumbLabel="Dịch vụ số"
-                pageTitle="Dịch vụ số"
-                pageDescription="Chọn nền tảng, lọc đúng nhóm dịch vụ rồi bấm vào gói bạn muốn mua. Phần cấu hình và thanh toán sẽ hiện ngay ở khung bên phải."
-                alternateLink="/cua-hang/account"
-                alternateLabel="Account & key"
-              />
-            </PageTransition>
-          }
-        />
-        <Route
-          path="/cua-hang/account"
-          element={
-            <PageTransition>
-              <Marketplace
-                catalogMode="local"
-                breadcrumbLabel="Account & key"
-                pageTitle="Account & key"
-                pageDescription="Khu này dành cho những sản phẩm bạn tự nhập và tự quản lý trong kho nội bộ. Chọn sản phẩm rồi cấu hình đơn hàng ở khung bên phải."
-                alternateLink="/cua-hang/dich-vu"
-                alternateLabel="Dịch vụ số"
-              />
-            </PageTransition>
-          }
-        />
-        <Route
-          path="/cua-hang/topup"
-          element={
-            <PageTransition>
-              <Marketplace
-                catalogMode="topup"
-                breadcrumbLabel="Nạp tiền nhanh"
-                pageTitle="Nạp tiền nhanh"
-                pageDescription="Nạp tiền điện thoại, data hoặc nạp tiền game trực tiếp vào tài khoản. Nhập số điện thoại/tài khoản và thanh toán."
-                alternateLink="/cua-hang/card"
-                alternateLabel="Khu card"
-              />
-            </PageTransition>
-          }
-        />
-        <Route path="/cua-hang/card" element={<PageTransition><MarketplaceCards /></PageTransition>} />
+        {['all', 'social', 'cards', 'accounts', 'topup'].map(category => (
+          <React.Fragment key={category}>
+            <Route path={catalogPath(category)} element={<Suspense fallback={null}><Storefront category={category} /></Suspense>} />
+            <Route path={`${catalogPath(category)}/trang/:pageNumber`} element={<Suspense fallback={null}><Storefront category={category} /></Suspense>} />
+          </React.Fragment>
+        ))}
+        <Route path="/cua-hang/san-pham/:slug" element={<Suspense fallback={null}><Storefront view="product" /></Suspense>} />
+        <Route path="/cua-hang/tra-cuu" element={<Suspense fallback={null}><Storefront view="track" /></Suspense>} />
         <Route path="/dang-nhap" element={<PageTransition><Login /></PageTransition>} />
         <Route path="/dang-ky" element={<PageTransition><Register /></PageTransition>} />
         <Route

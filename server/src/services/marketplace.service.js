@@ -186,7 +186,7 @@ const listPublicProducts = async () => {
   return rows.map(normalizeProductRecord);
 };
 
-const createOrderIntent = async ({ email, productId, orderInput = {}, bankKey = '' }) => {
+const createOrderIntent = async ({ email, productId, orderInput = {}, bankKey = '', expectedAmount }) => {
   await ensureMarketplaceSchema();
 
   const cleanEmail = String(email || '').trim().toLowerCase();
@@ -215,6 +215,9 @@ const createOrderIntent = async ({ email, productId, orderInput = {}, bankKey = 
   });
   const amount = toAmount(preparedOrder?.amount);
   if (!amount || amount <= 0) raise(400, 'San pham chua co gia hop le.');
+  if (expectedAmount !== undefined && Number(expectedAmount) !== amount) {
+    raise(409, 'Giá sản phẩm đã thay đổi. Vui lòng tải lại và kiểm tra tổng tiền.');
+  }
 
   const paymentConfig = await getEffectivePaymentConfig();
   const paymentAccount = await resolveEffectivePaymentAccount(bankKey, paymentConfig);

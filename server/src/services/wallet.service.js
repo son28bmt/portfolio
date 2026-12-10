@@ -357,7 +357,7 @@ const listWalletPurchases = async (userId, { limit = 20, page = 1 } = {}) => {
   };
 };
 
-const walletCheckout = async (userId, { productId, orderInput = {} }) => {
+const walletCheckout = async (userId, { productId, orderInput = {}, expectedAmount }) => {
   await ensureMemberSchema();
   const cleanProductId = Number(productId || 0);
   if (!Number.isInteger(cleanProductId) || cleanProductId <= 0) {
@@ -411,6 +411,11 @@ const walletCheckout = async (userId, { productId, orderInput = {} }) => {
     if (!amount || amount <= 0) {
       const error = new Error('San pham chua co gia hop le.');
       error.status = 400;
+      throw error;
+    }
+    if (expectedAmount !== undefined && Number(expectedAmount) !== amount) {
+      const error = new Error('Giá sản phẩm đã thay đổi. Vui lòng tải lại và kiểm tra tổng tiền.');
+      error.status = 409;
       throw error;
     }
 
