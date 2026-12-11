@@ -3,7 +3,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { Op } = require('sequelize');
 const { sequelize } = require('../config/db');
-const { Product, Order, StockItem, Category } = require('../models');
+const { Product, Order, StockItem, Category, StorefrontArea } = require('../models');
 const {
   buildVietQrUrl,
   getPaymentAccounts,
@@ -169,7 +169,10 @@ const normalizeOrderRecord = (order) => {
 const listPublicProducts = async () => {
   await ensureMarketplaceSchema();
   const rows = await Product.findAll({
-    include: [{ model: Category, as: 'category', attributes: ['id', 'name', 'storefrontSlug'] }],
+    include: [{
+      model: Category, as: 'category', attributes: ['id', 'name', 'storefrontSlug', 'storefrontAreaId'],
+      include: [{ model: StorefrontArea, as: 'storefrontArea', attributes: ['id', 'name', 'slug'] }],
+    }],
     attributes: [
       'id',
       'name',
@@ -190,10 +193,15 @@ const listPublishedStorefrontCategories = async () => {
   await ensureMarketplaceSchema();
   return Category.findAll({
     where: { storefrontSlug: { [Op.ne]: null } },
-    attributes: ['id', 'name', 'storefrontSlug'],
+    attributes: ['id', 'name', 'storefrontSlug', 'storefrontAreaId'],
     order: [['name', 'ASC']],
     raw: true,
   });
+};
+
+const listStorefrontAreas = async () => {
+  await ensureMarketplaceSchema();
+  return StorefrontArea.findAll({ order: [['id', 'ASC']], raw: true });
 };
 
 const createOrderIntent = async ({ email, productId, orderInput = {}, bankKey = '', expectedAmount }) => {
@@ -483,7 +491,7 @@ const processSepayWebhook = async (req) => {
 const getAdminProducts = async () => {
   await ensureMarketplaceSchema();
   const rows = await Product.findAll({
-    include: [{ model: Category, as: 'category', attributes: ['id', 'name', 'storeSection'] }],
+    include: [{ model: Category, as: 'category', attributes: ['id', 'name', 'storeSection', 'storefrontAreaId'] }],
     order: [['id', 'DESC']],
   });
   return rows.map(normalizeProductRecord);
@@ -742,6 +750,7 @@ const processPayment = async (paymentRef, amount) => {
 module.exports = {
   listPublicProducts,
   listPublishedStorefrontCategories,
+  listStorefrontAreas,
   createOrderIntent,
   processSepayWebhook,
   getAdminProducts,

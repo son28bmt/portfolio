@@ -19,9 +19,11 @@ const clean = (value, max) => String(value || '').trim().slice(0, max);
 const safeImage = (value) => /^https:\/\//i.test(value || '') ? clean(value, 1000) : '';
 const formatVnd = (value) => `${Number(value || 0).toLocaleString('vi-VN')} ₫`;
 const storefrontCategoryPrefix = 'danh-muc/';
+const storefrontAreaPrefix = 'khu/';
 const storefrontCategory = (category) => category?.storefrontSlug
   ? { key: `${storefrontCategoryPrefix}${category.storefrontSlug}`, label: category.name }
   : null;
+const storefrontArea = (area) => ({ key: `${storefrontAreaPrefix}${area.slug}`, label: area.name });
 
 function storefrontFields(value = {}) {
   return {
@@ -121,12 +123,14 @@ function buildStorefrontCatalog(products, sections, resolveSection) {
     const section = resolveSection(product);
     const category = sectionCategories[section];
     const enabled = sections[section]?.enabled !== false;
-    const publishedCategory = storefrontCategory(product.category);
+    const area = product.category?.storefrontArea;
+    const publishedCategory = area ? storefrontArea(area) : storefrontCategory(product.category);
     const groupPrefix = publishedCategory ? `dm-${product.category.id}-` : '';
     const identity = classify(product, config, fields, category, groupPrefix);
     const key = identity.slug;
     const group = groups.get(key) || {
       ...identity, ...fields, category, section, enabled, storefrontCategory: publishedCategory,
+      ...(area && { facet: product.category.name }),
       image: fields.image || safeImage(config.imageUrl), options: [], search: [],
     };
     if (fields.displayName && !group.displayName) group.name = fields.displayName;
@@ -164,14 +168,21 @@ function storefrontSummary({ options, search, displayName, groupKey, hasCustomIm
   return group;
 }
 
-function paginateCatalog(groups, sections, query, publishedCategories = []) {
+function paginateCatalog(groups, sections, query, publishedCategories = [], areas = []) {
   const category = typeof query.category === 'string' ? query.category : '';
-  const categoryList = publishedCategories.map(storefrontCategory).filter(Boolean);
-  const isPublishedCategory = category.startsWith(storefrontCategoryPrefix);
+  const categoryList = [
+    ...areas.map(storefrontArea),
+    ...publishedCategories.filter(item => !item.storefrontAreaId).map(storefrontCategory).filter(Boolean),
+  ];
+  const isArea = category.startsWith(storefrontAreaPrefix);
+  const isPublishedCategory = category.startsWith(storefrontCategoryPrefix) || isArea;
   if (isPublishedCategory && !categoryList.some(item => item.key === category)) {
-    throw Object.assign(new Error('Không tìm thấy danh mục.'), { status: 404 });
+    const moved = publishedCategories.find(item => storefrontCategory(item)?.key === category);
+    const parent = moved && areas.find(area => String(area.id) === String(moved.storefrontAreaId));
+    if (parent) return { redirect: { category: storefrontArea(parent).key, facet: moved.name } };
+    throw Object.assign(new Error(isArea ? 'Không tìm thấy khu bán hàng.' : 'Không tìm thấy danh mục.'), { status: 404 });
   }
-  const facet = clean(query.facet, 100);
+  const facet = clean(query.facet, isArea ? 255 : 100);
   const terms = normalize(clean(query.q, 120)).split(/\s+/).filter(Boolean);
   const visible = groups.filter(group => {
     if (group.category === 'topup' && !group.enabled) return false;
@@ -190,4 +201,4 @@ function paginateCatalog(groups, sections, query, publishedCategories = []) {
   return { items: matches.slice((page - 1) * size, page * size).map(storefrontSummary), page, totalPages, total: matches.length, facets, sections, categories: categoryList, hasTopup };
 }
 
-module.exports = { buildStorefrontCatalog, paginateCatalog, slugify, storefrontCategory, storefrontFields, storefrontSummary };
+module.exports = { buildStorefrontCatalog, paginateCatalog, slugify, storefrontArea, storefrontCategory, storefrontFields, storefrontSummary };

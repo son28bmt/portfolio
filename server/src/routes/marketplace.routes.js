@@ -90,6 +90,10 @@ adminRouter.get("/categories/?", controller.adminGetCategories);
 adminRouter.post("/categories/?", controller.adminCreateCategory);
 adminRouter.put("/categories/:id/?", controller.adminUpdateCategory);
 adminRouter.delete("/categories/:id/?", controller.adminDeleteCategory);
+adminRouter.get("/storefront-areas/?", controller.adminGetStorefrontAreas);
+adminRouter.post("/storefront-areas/?", controller.adminSaveStorefrontArea);
+adminRouter.put("/storefront-areas/:id/?", controller.adminSaveStorefrontArea);
+adminRouter.delete("/storefront-areas/:id/?", controller.adminDeleteStorefrontArea);
 
 adminRouter.get("/orders", controller.adminGetOrders);
 adminRouter.get("/orders/:id", controller.adminGetOrderById);

@@ -1,5 +1,6 @@
 const { DataTypes } = require('sequelize');
 const { sequelize } = require('../config/db');
+const StorefrontArea = require('../models/StorefrontArea');
 
 let schemaEnsured = false;
 let schemaEnsuringPromise = null;
@@ -39,6 +40,13 @@ const ensureMarketplaceSchema = async () => {
       type: DataTypes.STRING(100),
       allowNull: true,
       unique: true,
+    });
+    await StorefrontArea.sync();
+    await ensureColumn('categories', 'storefront_area_id', {
+      type: DataTypes.BIGINT.UNSIGNED,
+      allowNull: true,
+      references: { model: 'storefront_areas', key: 'id' },
+      onDelete: 'RESTRICT',
     });
 
     await ensureColumn('orders', 'fulfillmentStatus', {

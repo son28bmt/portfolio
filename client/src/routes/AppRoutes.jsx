@@ -72,6 +72,8 @@ const AppRoutes = () => {
         ))}
         <Route path="/cua-hang/danh-muc/:categorySlug" element={<Suspense fallback={null}><Storefront /></Suspense>} />
         <Route path="/cua-hang/danh-muc/:categorySlug/trang/:pageNumber" element={<Suspense fallback={null}><Storefront /></Suspense>} />
+        <Route path="/cua-hang/khu/:areaSlug" element={<Suspense fallback={null}><Storefront /></Suspense>} />
+        <Route path="/cua-hang/khu/:areaSlug/trang/:pageNumber" element={<Suspense fallback={null}><Storefront /></Suspense>} />
         <Route path="/cua-hang/san-pham/:slug" element={<Suspense fallback={null}><Storefront view="product" /></Suspense>} />
         <Route path="/cua-hang/tra-cuu" element={<Suspense fallback={null}><Storefront view="track" /></Suspense>} />
         <Route path="/dang-nhap" element={<PageTransition><Login /></PageTransition>} />

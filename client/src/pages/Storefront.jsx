@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import api from '../services/api';
 import StorefrontCheckout, { OrderSummary } from './StorefrontCheckout';
-import { catalogPath, categoryMetadata, money, productMetadata, productPath, safeJsonLd, siteUrl, storeCategories, storeDescription, storefrontCategoryPrefix, storePath, toneNote, units } from './storefrontConfig.js';
+import { catalogPath, categoryMetadata, isCustomCatalog, money, productMetadata, productPath, safeJsonLd, siteUrl, storeCategories, storeDescription, storefrontAreaPrefix, storefrontCategoryPrefix, storePath, toneNote, units } from './storefrontConfig.js';
 import './Storefront.css';
 
 const categoryIcons = { all: LayoutGrid, social: Zap, cards: CreditCard, accounts: KeyRound, topup: Smartphone };
@@ -91,8 +91,8 @@ function CatalogPagination({ category, page, totalPages, search }) {
 function Catalog({ category: defaultCategory = 'all' }) {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
-  const { pageNumber, categorySlug } = useParams();
-  const category = categorySlug === undefined ? defaultCategory : `${storefrontCategoryPrefix}${categorySlug}`;
+  const { pageNumber, categorySlug, areaSlug } = useParams();
+  const category = areaSlug ? `${storefrontAreaPrefix}${areaSlug}` : categorySlug ? `${storefrontCategoryPrefix}${categorySlug}` : defaultCategory;
   const page = Number(pageNumber) || 1;
   const facet = params.get('nhom') || '';
   const query = params.get('q') || '';
@@ -125,6 +125,12 @@ function Catalog({ category: defaultCategory = 'all' }) {
     else setParams(next, { replace });
   }
 
+  if (result?.redirect) {
+    const next = new URLSearchParams(params);
+    next.set('nhom', result.redirect.facet);
+    return <Navigate to={{ pathname: catalogPath(result.redirect.category), search: next.toString() }} replace />;
+  }
+
   if (pageNumber && (!Number.isSafeInteger(page) || page < 2 || String(page) !== pageNumber || (result && page !== result.page))) {
     return <Navigate to={{ pathname: catalogPath(category, result?.page || 1), search }} replace />;
   }
@@ -133,7 +139,7 @@ function Catalog({ category: defaultCategory = 'all' }) {
     <>
       <StoreMeta title={title} description={metadata?.description || storeDescription}
         canonical={`${siteUrl}${catalogPath(category, currentPage)}`}
-        noindex={Boolean(query || facet || request.error || section?.enabled === false || (categorySlug && result && !result.items.some(product => product.enabled)))} />
+        noindex={Boolean(query || facet || request.error || section?.enabled === false || (isCustomCatalog(category) && result && !result.items.some(product => product.enabled)))} />
       <header className="storefront-hero">
         <h1>{metadata?.label || 'Cửa hàng số'}</h1>
         <div className="storefront-search" role="search">

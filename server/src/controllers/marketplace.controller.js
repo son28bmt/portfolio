@@ -1,10 +1,11 @@
 const jwt = require('jsonwebtoken');
 const { sequelize } = require('../config/db');
-const { Admin, Product, StockItem, Category, Order } = require('../models');
+const { Admin, Product, StockItem, Category, StorefrontArea, Order } = require('../models');
 const { getJwtSecret } = require('../utils/jwt.util');
 const {
   listPublicProducts,
   listPublishedStorefrontCategories,
+  listStorefrontAreas,
   createOrderIntent,
   processSepayWebhook,
   getAdminProducts,
@@ -72,11 +73,11 @@ const publicGetProducts = async (req, res) => {
 
 const publicGetCatalog = async (req, res) => {
   try {
-    const [products, sections, categories] = await Promise.all([
-      listPublicProducts(), getMarketplaceSectionStatus(), listPublishedStorefrontCategories(),
+    const [products, sections, categories, areas] = await Promise.all([
+      listPublicProducts(), getMarketplaceSectionStatus(), listPublishedStorefrontCategories(), listStorefrontAreas(),
     ]);
     const groups = buildStorefrontCatalog(products, sections, resolveSectionKeyForProduct);
-    return res.json(paginateCatalog(groups, sections, req.query, categories));
+    return res.json(paginateCatalog(groups, sections, req.query, categories, areas));
   } catch (error) {
     return handleError(res, error);
   }
@@ -605,7 +606,7 @@ const adminGetCategories = async (req, res) => {
   }
 };
 
-const categoryDetails = (body, category) => {
+const categoryDetails = async (body, category) => {
   const name = String(body?.name || '').trim();
   if (!name || name.length > 255) {
     throw Object.assign(new Error('Tên danh mục phải có từ 1 đến 255 ký tự.'), { status: 400 });
@@ -619,7 +620,11 @@ const categoryDetails = (body, category) => {
   if (publish && !storefrontSlug) {
     throw Object.assign(new Error('Tên danh mục hiển thị cần có chữ cái hoặc chữ số để tạo đường dẫn.'), { status: 400 });
   }
-  return { name, storeSection, storefrontSlug };
+  const storefrontAreaId = body?.storefrontAreaId === undefined ? category?.storefrontAreaId ?? null : body.storefrontAreaId;
+  if (storefrontAreaId !== null && (!/^[1-9]\d{0,19}$/.test(String(storefrontAreaId)) || !await StorefrontArea.findByPk(storefrontAreaId))) {
+    throw Object.assign(new Error('Không tìm thấy khu bán hàng.'), { status: 400 });
+  }
+  return { name, storeSection, storefrontSlug, storefrontAreaId };
 };
 
 const handleCategoryError = (res, error) => error.name === 'SequelizeUniqueConstraintError'
@@ -628,7 +633,7 @@ const handleCategoryError = (res, error) => error.name === 'SequelizeUniqueConst
 
 const adminCreateCategory = async (req, res) => {
   try {
-    const category = await Category.create(categoryDetails(req.body));
+    const category = await Category.create(await categoryDetails(req.body));
     return res.status(201).json(category);
   } catch (error) {
     return handleCategoryError(res, error);
@@ -642,7 +647,7 @@ const adminUpdateCategory = async (req, res) => {
     const category = await Category.findByPk(id);
     if (!category) return res.status(404).json({ message: 'Không tìm thấy danh mục.' });
 
-    await category.update(categoryDetails(req.body, category));
+    await category.update(await categoryDetails(req.body, category));
     return res.json(category);
   } catch (error) {
     return handleCategoryError(res, error);
@@ -658,6 +663,50 @@ const adminDeleteCategory = async (req, res) => {
     await category.destroy();
     return res.json({ message: 'Đã xóa danh mục.' });
   } catch (error) {
+    return handleError(res, error);
+  }
+};
+
+const adminGetStorefrontAreas = async (req, res) => {
+  try {
+    return res.json(await listStorefrontAreas());
+  } catch (error) {
+    return handleError(res, error);
+  }
+};
+
+const adminSaveStorefrontArea = async (req, res) => {
+  try {
+    const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+    if (!name || name.length > 100) return res.status(400).json({ message: 'Tên khu phải có từ 1 đến 100 ký tự.' });
+
+    if (req.params.id) {
+      const area = await StorefrontArea.findByPk(req.params.id);
+      if (!area) return res.status(404).json({ message: 'Không tìm thấy khu bán hàng.' });
+      await area.update({ name });
+      return res.json(area);
+    }
+
+    const slug = slugify(name);
+    if (!slug) return res.status(400).json({ message: 'Tên khu cần có chữ cái hoặc chữ số để tạo đường dẫn.' });
+    return res.status(201).json(await StorefrontArea.create({ name, slug }));
+  } catch (error) {
+    if (error.name === 'SequelizeUniqueConstraintError') {
+      return res.status(409).json({ message: 'Tên hoặc đường dẫn khu bán hàng đã tồn tại.' });
+    }
+    return handleError(res, error);
+  }
+};
+
+const adminDeleteStorefrontArea = async (req, res) => {
+  try {
+    const deleted = await StorefrontArea.destroy({ where: { id: req.params.id } });
+    if (!deleted) return res.status(404).json({ message: 'Không tìm thấy khu bán hàng.' });
+    return res.json({ message: 'Đã xóa khu bán hàng.' });
+  } catch (error) {
+    if (error.name === 'SequelizeForeignKeyConstraintError') {
+      return res.status(409).json({ message: 'Hãy chuyển các danh mục con sang khu khác trước khi xóa.' });
+    }
     return handleError(res, error);
   }
 };
@@ -868,6 +917,9 @@ module.exports = {
   adminCreateCategory,
   adminUpdateCategory,
   adminDeleteCategory,
+  adminGetStorefrontAreas,
+  adminSaveStorefrontArea,
+  adminDeleteStorefrontArea,
   adminGetOrders,
   adminGetOrderById,
   adminCreateOrder,

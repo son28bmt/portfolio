@@ -24,6 +24,11 @@ const Category = sequelize.define('Category', {
     unique: true,
     field: 'storefront_slug',
   },
+  storefrontAreaId: {
+    type: DataTypes.BIGINT.UNSIGNED,
+    allowNull: true,
+    field: 'storefront_area_id',
+  },
   createdAt: {
     type: DataTypes.DATE,
     allowNull: false,

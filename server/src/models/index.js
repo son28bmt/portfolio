@@ -1,4 +1,5 @@
 const Category = require('./Category');
+const StorefrontArea = require('./StorefrontArea');
 const Product = require('./Product');
 const StockItem = require('./StockItem');
 const Order = require('./Order');
@@ -26,6 +27,7 @@ const LayoutPost = require('./LayoutPost');
 // Associations
 Category.hasMany(Product, { foreignKey: 'categoryId', as: 'products' });
 Product.belongsTo(Category, { foreignKey: 'categoryId', as: 'category' });
+Category.belongsTo(StorefrontArea, { foreignKey: 'storefrontAreaId', as: 'storefrontArea', onDelete: 'RESTRICT' });
 
 Product.hasMany(StockItem, { foreignKey: 'productId', as: 'stockItems' });
 StockItem.belongsTo(Product, { foreignKey: 'productId', as: 'product' });
@@ -113,6 +115,7 @@ LayoutPost.belongsTo(LayoutTemplate, { foreignKey: 'templateId', as: 'template',
 
 module.exports = {
   Category,
+  StorefrontArea,
   Product,
   StockItem,
   Order,

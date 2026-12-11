@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { FileText, Pencil, Trash2 } from 'lucide-react';
 import api from '../../../services/api';
+import { categoryGroupKey, groupMarketplaceCategories } from './marketplaceCategories';
 
 const formatVnd = (value) =>
   Number(value || 0).toLocaleString('vi-VN', {
@@ -72,25 +73,22 @@ const supplierKindLabels = {
   digital_code: 'Card / mã số',
 };
 
-const sectionLabels = {
-  topup: 'Topup',
-  service: 'Dịch vụ số',
-  custom: 'Sản phẩm account',
-  card: 'Card và mã số',
-};
-
 const TabProducts = ({ setError, setNotice, refreshKey }) => {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [areas, setAreas] = useState([]);
   const [productForm, setProductForm] = useState(emptyForm);
   const [showcase, setShowcase] = useState(null);
   const [savingShowcase, setSavingShowcase] = useState(false);
 
   const fetchData = async () => {
     try {
-      const [prodRes, catRes] = await Promise.all([api.get('/admin/products'), api.get('/admin/categories')]);
+      const [prodRes, catRes, areasRes] = await Promise.all([
+        api.get('/admin/products'), api.get('/admin/categories'), api.get('/admin/storefront-areas'),
+      ]);
       setProducts(Array.isArray(prodRes.data) ? prodRes.data : []);
       setCategories(Array.isArray(catRes.data) ? catRes.data : []);
+      setAreas(Array.isArray(areasRes.data) ? areasRes.data : []);
     } catch {
       setError('Lỗi tải dữ liệu sản phẩm hoặc danh mục.');
     }
@@ -106,17 +104,8 @@ const TabProducts = ({ setError, setNotice, refreshKey }) => {
     return map;
   }, [categories]);
 
-  const categoriesBySection = useMemo(
-    () =>
-      Object.keys(sectionLabels).map((sectionKey) => ({
-        key: sectionKey,
-        label: sectionLabels[sectionKey],
-        items: categories
-          .filter((item) => (item.storeSection || 'service') === sectionKey)
-          .sort((a, b) => a.name.localeCompare(b.name, 'vi')),
-      })),
-    [categories],
-  );
+  const categoriesBySection = useMemo(() => groupMarketplaceCategories(categories, areas), [categories, areas]);
+  const groupLabels = new Map(categoriesBySection.map(group => [group.key, group.label]));
 
   const buildSourceConfigPayload = () => {
     if (productForm.sourceType === 'local_stock') return {};
@@ -231,8 +220,7 @@ const TabProducts = ({ setError, setNotice, refreshKey }) => {
       <div>
         <h2 className="text-xl font-bold">Sản phẩm</h2>
         <p className="mt-2 max-w-3xl text-sm text-white/45">
-          Tạo hoặc chỉnh sản phẩm trong cửa hàng. Danh mục được chia theo từng khu để tránh gán nhầm
-          sản phẩm sang lane khác.
+          Chọn danh mục con trong khu bán hàng của sản phẩm.
         </p>
       </div>
 
@@ -251,7 +239,7 @@ const TabProducts = ({ setError, setNotice, refreshKey }) => {
           className="cursor-pointer rounded-xl border border-white/10 bg-slate-800 px-4 py-3 text-sm text-white focus:border-primary focus:outline-none"
           required
         >
-          <option value="">Chọn danh mục</option>
+          <option value="">Chọn danh mục con</option>
           {categoriesBySection.map((group) =>
             group.items.length > 0 ? (
               <optgroup key={group.key} label={group.label}>
@@ -482,7 +470,7 @@ const TabProducts = ({ setError, setNotice, refreshKey }) => {
                   <td role="cell" data-label="Danh mục" className="px-4 py-3 text-white/70">
                     <div>{item.category?.name || categoryMap.get(Number(item.categoryId)) || '-'}</div>
                     <div className="mt-1 text-xs text-white/45">
-                      {sectionLabels[item.category?.storeSection || 'service'] || 'Dịch vụ số'}
+                      {item.category && groupLabels.get(categoryGroupKey(item.category))}
                     </div>
                   </td>
                   <td role="cell" data-label="Giá bán" className="px-4 py-3 font-medium text-emerald-400">{formatVnd(item.price)}</td>

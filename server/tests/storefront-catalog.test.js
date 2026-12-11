@@ -74,3 +74,22 @@ test('published categories filter their own groups without changing fulfillment 
   assert.throws(() => paginateCatalog(groups, {}, { category: 'danh-muc/khong-ton-tai' }), { status: 404 });
   assert.ok(groups.some(group => group.slug === 'voucher-p4' && group.category === 'accounts' && group.available));
 });
+
+test('a storefront area collects multiple child categories and offers the child names as filters', () => {
+  const area = { id: 30, name: 'File số', slug: 'file-so' };
+  const designs = { id: 31, name: 'Mẫu thiết kế', storefrontSlug: 'mau-thiet-ke', storefrontAreaId: area.id, storefrontArea: area };
+  const assets = { id: 32, name: 'Tài nguyên', storefrontAreaId: area.id, storefrontArea: area };
+  const designsProduct = { id: 1, name: 'Mẫu poster', price: 15000, quantity: 1, section: 'custom', category: designs };
+  const assetsProduct = { id: 2, name: 'Bộ ảnh', price: 25000, quantity: 1, section: 'custom', category: assets };
+  const groups = catalog([designsProduct, assetsProduct, { ...designsProduct, id: 3, category: undefined }]);
+  const result = paginateCatalog(groups, {}, { category: 'khu/file-so' }, [designs], [area]);
+  assert.deepEqual(result.categories, [{ key: 'khu/file-so', label: 'File số' }]);
+  assert.deepEqual(result.facets, ['Mẫu thiết kế', 'Tài nguyên']);
+  assert.equal(result.total, 2);
+  assert.ok(result.items.every(item => item.category === 'accounts' && item.available));
+  const child = paginateCatalog(groups, {}, { category: 'khu/file-so', facet: 'Tài nguyên' }, [designs], [area]);
+  assert.deepEqual(child.items.map(item => item.slug), ['bo-anh-p2']);
+  const previous = paginateCatalog(groups, {}, { category: 'danh-muc/mau-thiet-ke' }, [designs], [area]);
+  assert.deepEqual(previous.redirect, { category: 'khu/file-so', facet: 'Mẫu thiết kế' });
+  assert.equal(paginateCatalog(groups, {}, { category: 'accounts' }, [designs], [area]).total, 1);
+});

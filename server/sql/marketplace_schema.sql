@@ -3,14 +3,26 @@
 -- CREATE DATABASE marketplace CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 -- USE marketplace;
 
+CREATE TABLE IF NOT EXISTS storefront_areas (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(100) NOT NULL,
+  slug VARCHAR(100) NOT NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_storefront_areas_name (name),
+  UNIQUE KEY uq_storefront_areas_slug (slug)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS categories (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   name VARCHAR(255) NOT NULL,
   storefront_slug VARCHAR(100) NULL,
+  storefront_area_id BIGINT UNSIGNED NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_categories_name (name),
-  UNIQUE KEY uq_categories_storefront_slug (storefront_slug)
+  UNIQUE KEY uq_categories_storefront_slug (storefront_slug),
+  CONSTRAINT fk_categories_storefront_area FOREIGN KEY (storefront_area_id)
+    REFERENCES storefront_areas(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS products (

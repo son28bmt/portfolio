@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { catalogPath, categoryMetadata, money, productMetadata, productPath, safeJsonLd, siteUrl, storeCategories, storeDescription, storefrontCategoryPrefix, storePath, toneNote, units } from '../src/pages/storefrontConfig.js';
+import { catalogPath, categoryMetadata, isCustomCatalog, money, productMetadata, productPath, safeJsonLd, siteUrl, storeCategories, storeDescription, storePath, toneNote, units } from '../src/pages/storefrontConfig.js';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
@@ -47,7 +47,7 @@ function renderCatalog(template, category, result) {
   return render(template, {
     title: definition ? `${heading} | Cửa hàng số` : 'Cửa hàng số | Nguyễn Quang Sơn', description,
     canonical: `${siteUrl}${catalogPath(category, result.page)}`,
-    noindex: section?.enabled === false || (category.startsWith(storefrontCategoryPrefix) && !result.items.some(product => product.enabled)),
+    noindex: section?.enabled === false || (isCustomCatalog(category) && !result.items.some(product => product.enabled)),
     content: `<h1>${escapeHtml(heading)}</h1><p>${escapeHtml(description)}</p><nav>${links.join(' · ')}</nav>${list}${pageLinks ? `<nav>${pageLinks}</nav>` : ''}`,
   });
 }

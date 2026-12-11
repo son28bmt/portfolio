@@ -1,269 +1,182 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, ChevronRight, Pencil, Plus, Trash2 } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronDown, LoaderCircle, Pencil, Plus, Trash2 } from 'lucide-react';
 import api from '../../../services/api';
+import { groupMarketplaceCategories } from './marketplaceCategories';
 
-const sectionOptions = [
-  { value: 'topup', label: 'Topup' },
-  { value: 'service', label: 'Dịch vụ số' },
-  { value: 'custom', label: 'Sản phẩm tự quản lý' },
-  { value: 'card', label: 'Card và mã số' },
-];
+const inputClass = 'min-h-11 w-full rounded-xl border border-white/10 bg-surface px-3 text-sm outline-none focus:border-primary';
+const buttonClass = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 px-3 text-sm font-semibold hover:bg-white/10 disabled:opacity-50';
+const primaryClass = `${buttonClass} border-transparent bg-primary text-white hover:bg-primary/80`;
 
-const sectionLabels = Object.fromEntries(sectionOptions.map((item) => [item.value, item.label]));
-
-const sectionDescriptions = {
-  topup: 'Danh muc danh cho san pham nap tien/topup truc tiep.',
-  service: 'Danh mục dùng cho khu dịch vụ số và các sản phẩm lấy từ supplier / panel.',
-  custom: 'Danh mục dành cho sản phẩm lấy từ kho do bạn quản lý.',
-  card: 'Danh mục dành cho card, mã số, key và các sản phẩm giao ngay.',
-};
-
-const sectionBadgeClasses = {
-  topup: 'border-amber-400/20 bg-amber-400/10 text-amber-200',
-  service: 'border-cyan-400/20 bg-cyan-400/10 text-cyan-200',
-  custom: 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200',
-  card: 'border-fuchsia-400/20 bg-fuchsia-400/10 text-fuchsia-200',
-};
-
-const defaultOpenSections = {
-  topup: false,
-  service: true,
-  custom: true,
-  card: false,
-};
-
-const TabCategories = ({ setError, setNotice, refreshKey }) => {
+export default function TabCategories({ setError, setNotice, refreshKey }) {
   const [categories, setCategories] = useState([]);
-  const [editing, setEditing] = useState(null);
-  const [categoryName, setCategoryName] = useState('');
-  const [storeSection, setStoreSection] = useState('custom');
-  const [publishToStorefront, setPublishToStorefront] = useState(true);
+  const [areas, setAreas] = useState([]);
+  const [form, setForm] = useState(null);
+  const [removing, setRemoving] = useState(null);
   const [saving, setSaving] = useState(false);
-  const [openSections, setOpenSections] = useState(defaultOpenSections);
+  const [openGroups, setOpenGroups] = useState({});
+  const nameInput = useRef(null);
 
-  const fetchCategories = async () => {
+  async function loadCategories() {
     try {
-      const { data } = await api.get('/admin/categories');
-      setCategories(Array.isArray(data) ? data : []);
-    } catch (err) {
-      setError('Lỗi lấy danh mục.');
+      const [children, parents] = await Promise.all([api.get('/admin/categories'), api.get('/admin/storefront-areas')]);
+      setCategories(children.data);
+      setAreas(parents.data);
+    } catch (error) {
+      setError(error.response?.data?.message || 'Chưa tải được các khu và danh mục.');
     }
-  };
+  }
 
-  useEffect(() => {
-    fetchCategories();
-  }, [refreshKey]);
+  useEffect(() => { loadCategories(); }, [refreshKey]);
 
-  const groupedCategories = useMemo(
-    () =>
-      sectionOptions.map((section) => ({
-        ...section,
-        items: categories
-          .filter((item) => (item.storeSection || 'service') === section.value)
-          .sort((a, b) => a.name.localeCompare(b.name, 'vi')),
-      })),
-    [categories],
-  );
+  const groups = useMemo(() => groupMarketplaceCategories(categories, areas), [categories, areas]);
 
-  const toggleSection = (sectionKey) => {
-    setOpenSections((prev) => ({
-      ...prev,
-      [sectionKey]: !prev[sectionKey],
-    }));
-  };
+  function startForm(kind, item, group) {
+    setError('');
+    setNotice('');
+    setRemoving(null);
+    setForm({ kind, id: item?.id, name: item?.name || '', group: group?.key, storeSection: item?.storeSection });
+    requestAnimationFrame(() => nameInput.current?.focus());
+  }
 
-  const resetForm = () => {
-    setEditing(null);
-    setCategoryName('');
-    setStoreSection('custom');
-    setPublishToStorefront(true);
-  };
-
-  const saveCategory = async (event) => {
+  async function save(event) {
     event.preventDefault();
     setError('');
     setNotice('');
+    const isArea = form.kind === 'area';
+    const group = groups.find(item => item.key === form.group);
+    if (!isArea && !group) {
+      setError('Hãy chọn một khu bán hàng còn tồn tại.');
+      return;
+    }
     setSaving(true);
+    const resource = isArea ? '/admin/storefront-areas' : '/admin/categories';
+    const payload = { name: form.name.trim() };
+    if (!isArea) {
+      payload.storefrontAreaId = group.area?.id ?? null;
+      payload.storeSection = group.area ? form.storeSection || 'custom' : group.key;
+    }
 
     try {
-      const payload = { name: categoryName.trim(), storeSection, publishToStorefront };
-      if (editing) await api.put(`/admin/categories/${editing}`, payload);
-      else await api.post('/admin/categories', payload);
-      setNotice(editing ? 'Đã cập nhật danh mục.' : 'Đã tạo danh mục mới.');
-      setOpenSections((prev) => ({
-        ...prev,
-        [storeSection]: true,
-      }));
-      resetForm();
-      await fetchCategories();
-    } catch (err) {
-      setError(err?.response?.data?.message || 'Không thể lưu danh mục.');
+      const { data } = form.id ? await api.put(`${resource}/${form.id}`, payload) : await api.post(resource, payload);
+      const groupKey = isArea ? `area:${data.id}` : group.key;
+      setOpenGroups(previous => ({ ...previous, [groupKey]: true }));
+      setNotice(isArea ? 'Đã lưu khu bán hàng.' : 'Đã lưu danh mục con.');
+      setForm(null);
+      await loadCategories();
+    } catch (error) {
+      setError(error.response?.data?.message || 'Chưa lưu được thay đổi.');
     } finally {
       setSaving(false);
     }
-  };
+  }
 
-  const editCategory = (item) => {
+  async function remove() {
+    setSaving(true);
     setError('');
     setNotice('');
-    setEditing(item.id);
-    setCategoryName(item.name);
-    setStoreSection(item.storeSection || 'service');
-    setPublishToStorefront(Boolean(item.storefrontSlug));
-    document.getElementById('marketplace-category-name')?.focus();
-  };
-
-  const deleteCategory = async (item) => {
-    if (!window.confirm(`Xóa danh mục "${item.name}"?`)) return;
-
-    setError('');
-    setNotice('');
-
     try {
-      await api.delete(`/admin/categories/${item.id}`);
-      if (editing === item.id) resetForm();
-      setNotice('Đã xóa danh mục.');
-      await fetchCategories();
-    } catch (err) {
-      setError(err?.response?.data?.message || 'Không thể xóa danh mục.');
+      const resource = removing.kind === 'area' ? '/admin/storefront-areas' : '/admin/categories';
+      await api.delete(`${resource}/${removing.id}`);
+      setNotice(removing.kind === 'area' ? 'Đã xóa khu bán hàng.' : 'Đã xóa danh mục con.');
+      setRemoving(null);
+      await loadCategories();
+    } catch (error) {
+      setError(error.response?.data?.message || 'Chưa xóa được mục đã chọn.');
+    } finally {
+      setSaving(false);
     }
-  };
+  }
 
-  return (
-    <div className="glass animate-in fade-in zoom-in-95 space-y-5 rounded-[24px] p-6 duration-300">
+  const isAreaForm = form?.kind === 'area';
+  const nameLabel = isAreaForm ? 'Tên khu bán hàng' : 'Tên danh mục con';
+
+  return <section className="glass space-y-5 rounded-2xl p-4 sm:p-6" aria-labelledby="marketplace-areas-title">
+    <header className="flex flex-wrap items-start justify-between gap-3">
       <div>
-        <h2 className="text-xl font-bold">Danh mục sản phẩm</h2>
-        <p className="mt-2 max-w-3xl text-sm text-white/45">
-          Tạo danh mục để gán cho sản phẩm. Bật hiển thị để khách có thể chọn danh mục đó ngay trên cửa hàng.
-        </p>
+        <h2 id="marketplace-areas-title" className="text-xl font-bold">Khu bán hàng</h2>
+        <p className="mt-1 text-sm text-white/60">Mỗi khu xuất hiện trên cửa hàng. Thêm danh mục con trong từng khu để gán sản phẩm.</p>
       </div>
+      <button type="button" className={primaryClass} disabled={saving} onClick={() => startForm('area')}>
+        <Plus size={16} aria-hidden="true" /> Tạo khu bán hàng
+      </button>
+    </header>
 
-      <form onSubmit={saveCategory} className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        <input
-          id="marketplace-category-name"
-          aria-label="Tên danh mục"
-          value={categoryName}
-          onChange={(e) => setCategoryName(e.target.value)}
-          placeholder="Tên danh mục"
-          maxLength={255}
-          className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm transition-colors hover:bg-white/10 focus:border-primary focus:outline-none"
-          required
-        />
-
-        <select
-          aria-label="Nhóm quản lý"
-          value={storeSection}
-          onChange={(e) => setStoreSection(e.target.value)}
-          className="cursor-pointer rounded-xl border border-white/10 bg-slate-800 px-4 py-3 text-sm text-white focus:border-primary focus:outline-none"
-        >
-          {sectionOptions.map((item) => (
-            <option key={item.value} value={item.value}>
-              {item.label}
-            </option>
-          ))}
-        </select>
-
-        <label className="flex min-h-11 items-center gap-3 text-sm text-white/80">
-          <input type="checkbox" checked={publishToStorefront} onChange={(event) => setPublishToStorefront(event.target.checked)} />
-          Hiển thị trong bộ lọc cửa hàng
+    {form && <form onSubmit={save} className="space-y-3 rounded-xl border border-white/10 p-3 sm:p-4">
+      <h3 className="font-semibold">{isAreaForm ? (form.id ? 'Sửa khu bán hàng' : 'Khu bán hàng mới') : (form.id ? 'Sửa danh mục con' : 'Danh mục con mới')}</h3>
+      <div className={`grid gap-3 ${!isAreaForm ? 'sm:grid-cols-2' : ''}`}>
+        <label className="grid gap-1 text-sm text-white/75">
+          {nameLabel}
+          <input ref={nameInput} required maxLength={isAreaForm ? 100 : 255} className={inputClass} value={form.name}
+            onChange={event => setForm(previous => ({ ...previous, name: event.target.value }))} />
         </label>
-
-        <div className="flex flex-wrap gap-2 md:justify-end">
-          {editing && <button type="button" disabled={saving} onClick={resetForm} className="rounded-xl border border-white/10 px-4 py-2">Hủy</button>}
-          <button type="submit" disabled={saving} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2 font-bold text-white disabled:opacity-50">
-            {!editing && <Plus className="h-4 w-4" />}
-            {saving ? 'Đang lưu…' : editing ? 'Lưu danh mục' : 'Thêm danh mục'}
-          </button>
-        </div>
-      </form>
-
-      <div className="custom-scrollbar max-h-[620px] space-y-4 overflow-y-auto pr-2">
-        {groupedCategories.map((group) => {
-          const isOpen = Boolean(openSections[group.value]);
-
-          return (
-            <div key={group.value} className="rounded-2xl border border-white/10 bg-white/5 p-4">
-              <button
-                type="button"
-                onClick={() => toggleSection(group.value)}
-                className="flex w-full items-start justify-between gap-3 text-left"
-              >
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-base font-bold text-white">{group.label}</h3>
-                    <span
-                      className={`rounded-full border px-2 py-1 text-[11px] font-bold ${sectionBadgeClasses[group.value] || sectionBadgeClasses.service}`}
-                    >
-                      {group.items.length.toLocaleString('vi-VN')} danh mục
-                    </span>
-                  </div>
-                  <p className="mt-1 text-sm text-white/45">{sectionDescriptions[group.value]}</p>
-                </div>
-
-                <span className="mt-1 rounded-lg border border-white/10 bg-white/5 p-2 text-white/60">
-                  {isOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-                </span>
-              </button>
-
-              {isOpen && (
-                <div className="mt-4 space-y-2 border-t border-white/10 pt-4">
-                  {group.items.length > 0 ? (
-                    group.items.map((item) => (
-                      <div
-                        key={item.id}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/10 p-3 transition-colors hover:bg-white/10"
-                      >
-                        <div>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <p className="leading-tight font-bold text-white">{item.name}</p>
-                            <span
-                              className={`rounded-full border px-2 py-1 text-[11px] font-bold ${sectionBadgeClasses[group.value] || sectionBadgeClasses.service}`}
-                            >
-                              {group.label}
-                            </span>
-                          </div>
-                          {item.storefrontSlug && <p className="mt-1 text-xs text-emerald-300">Hiện trong bộ lọc cửa hàng</p>}
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                          <button
-                            disabled={saving}
-                            onClick={() => editCategory(item)}
-                            className="rounded-lg border border-white/10 bg-white/5 p-2 text-white/70 transition-all hover:bg-white/20 hover:text-white"
-                            title="Sửa danh mục"
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </button>
-                          <button
-                            disabled={saving}
-                            onClick={() => deleteCategory(item)}
-                            className="rounded-lg border border-red-500/20 bg-red-500/10 p-2 text-red-400 shadow-sm transition-all hover:bg-red-500 hover:text-white"
-                            title="Xóa danh mục"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="rounded-xl border border-dashed border-white/10 px-4 py-6 text-center text-sm text-white/40">
-                      Khu này chưa có danh mục nào.
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          );
-        })}
-
-        {categories.length === 0 && (
-          <div className="rounded-2xl border-2 border-dashed border-white/10 p-8 text-center text-white/40">
-            Chưa có danh mục nào trên hệ thống.
-          </div>
-        )}
+        {!isAreaForm && <label className="grid gap-1 text-sm text-white/75">
+          Khu cha
+          <select className={inputClass} value={form.group} onChange={event => setForm(previous => ({ ...previous, group: event.target.value }))}>
+            {groups.map(group => <option key={group.key} value={group.key}>{group.label}</option>)}
+          </select>
+        </label>}
       </div>
-    </div>
-  );
-};
+      <div className="flex justify-end gap-2">
+        <button type="button" className={buttonClass} disabled={saving} onClick={() => setForm(null)}>Hủy</button>
+        <button type="submit" className={primaryClass} disabled={saving}>
+          {saving && <LoaderCircle size={16} aria-hidden="true" className="animate-spin" />}
+          {form.id ? 'Lưu thay đổi' : isAreaForm ? 'Thêm khu' : 'Thêm danh mục con'}
+        </button>
+      </div>
+    </form>}
 
-export default TabCategories;
+    {removing && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-400/30 p-3 text-sm" role="group" aria-label="Xác nhận xóa">
+      <p>Xóa “{removing.name}”?</p>
+      <div className="flex gap-2">
+        <button type="button" className={buttonClass} disabled={saving} onClick={() => setRemoving(null)}>Hủy</button>
+        <button type="button" className={`${buttonClass} text-red-300`} disabled={saving} onClick={remove}>Xác nhận xóa</button>
+      </div>
+    </div>}
+
+    <div className="grid gap-3">
+      {groups.map(group => {
+        const open = Boolean(openGroups[group.key]);
+        return <section key={group.key} className="min-w-0 rounded-xl border border-white/10 bg-white/5 p-3 sm:p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <button type="button" aria-expanded={open} className="flex min-h-11 min-w-0 items-center gap-2 text-left"
+              onClick={() => setOpenGroups(previous => ({ ...previous, [group.key]: !open }))}>
+              <ChevronDown size={16} aria-hidden="true" className={`shrink-0 transition-transform ${open ? '' : '-rotate-90'}`} />
+              <span className="break-words font-bold">{group.label}</span>
+              <span className="shrink-0 text-xs text-white/55">{group.items.length} danh mục con</span>
+            </button>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className={buttonClass} disabled={saving} onClick={() => startForm('category', null, group)}>
+                <Plus size={15} aria-hidden="true" /> Danh mục con
+              </button>
+              {group.area && <>
+                <button type="button" className={buttonClass} aria-label={`Sửa khu ${group.label}`} disabled={saving} onClick={() => startForm('area', group.area)}>
+                  <Pencil size={15} aria-hidden="true" />
+                </button>
+                {group.items.length === 0 && <button type="button" className={`${buttonClass} text-red-300`} aria-label={`Xóa khu ${group.label}`} disabled={saving}
+                  onClick={() => { setForm(null); setRemoving({ ...group.area, kind: 'area' }); }}>
+                  <Trash2 size={15} aria-hidden="true" />
+                </button>}
+              </>}
+            </div>
+          </div>
+          {open && <div className="mt-2 border-t border-white/10 pt-2">
+            {group.items.length ? <ul className="divide-y divide-white/10">
+              {group.items.map(item => <li key={item.id} className="flex items-center justify-between gap-3 py-1.5 pl-1">
+                <span className="min-w-0 break-words text-sm">{item.name}</span>
+                <div className="flex shrink-0 gap-2">
+                  <button type="button" className={buttonClass} aria-label={`Sửa danh mục ${item.name}`} disabled={saving} onClick={() => startForm('category', item, group)}>
+                    <Pencil size={15} aria-hidden="true" />
+                  </button>
+                  <button type="button" className={`${buttonClass} text-red-300`} aria-label={`Xóa danh mục ${item.name}`} disabled={saving}
+                    onClick={() => { setForm(null); setRemoving({ ...item, kind: 'category' }); }}>
+                    <Trash2 size={15} aria-hidden="true" />
+                  </button>
+                </div>
+              </li>)}
+            </ul> : <p className="py-3 text-sm text-white/55">Chưa có danh mục con.</p>}
+          </div>}
+        </section>;
+      })}
+    </div>
+  </section>;
+}
