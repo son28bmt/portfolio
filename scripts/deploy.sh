@@ -116,7 +116,9 @@ sync_dir "$ADMIN_DIR/dist" "$ADMIN_WEB_ROOT"
 
 if [[ -d "$APK_DIR" ]]; then
   log "Sync apk-web -> $APK_WEB_ROOT"
-  sync_dir "$APK_DIR" "$APK_WEB_ROOT"
+  # APK binaries can be uploaded directly to the web root outside Git.
+  mkdir -p "$APK_WEB_ROOT"
+  cp -a "$APK_DIR"/. "$APK_WEB_ROOT"/
 fi
 
 if [[ -n "$API_RESTART_CMD" ]]; then
