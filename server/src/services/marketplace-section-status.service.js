@@ -2,6 +2,10 @@ const Setting = require('../models/Setting');
 const { normalizeSourceConfig } = require('./marketplace-fulfillment.service');
 
 const SETTING_KEY = 'marketplace_section_status';
+const settingWhere = { key: SETTING_KEY };
+const areaKeyPattern = /^area:[1-9]\d{0,19}$/;
+const maintenanceMessage = 'Khu này đang bảo trì. Vui lòng quay lại sau.';
+const storefrontAreaStatusKey = (id) => `area:${id}`;
 
 const SECTION_KEYS = Object.freeze({
   SERVICE: 'service',
@@ -35,48 +39,47 @@ const normalizeSectionKey = (value) => {
   return SECTION_KEYS.SERVICE;
 };
 
-const normalizeSectionStatus = (value = {}) => {
-  const normalized = {};
-
-  Object.entries(DEFAULT_SECTION_STATUS).forEach(([key, fallback]) => {
-    const item = value && typeof value === 'object' ? value[key] : null;
-    normalized[key] = {
-      enabled: item?.enabled !== false,
-      message: String(item?.message || fallback.message).trim() || fallback.message,
-    };
-  });
-
-  return normalized;
-};
-
-const getMarketplaceSectionStatus = async () => {
+const parseSectionStatus = (value) => {
   try {
-    const setting = await Setting.findOne({ where: { key: SETTING_KEY } });
-    if (!setting?.value) return normalizeSectionStatus();
-
-    const parsed = JSON.parse(setting.value);
-    return normalizeSectionStatus(parsed);
+    const parsed = JSON.parse(value || '{}');
+    return parsed && typeof parsed === 'object' ? parsed : {};
   } catch (error) {
-    console.error('[Marketplace] Cannot read section status:', error.message);
-    return normalizeSectionStatus();
+    console.error('[Marketplace] Cannot parse section status:', error.message);
+    return {};
   }
 };
 
-const saveMarketplaceSectionStatus = async (input = {}) => {
-  const nextStatus = normalizeSectionStatus(input);
-  const value = JSON.stringify(nextStatus);
+const normalizeSectionStatus = (value, areas) => {
+  const areaKeys = areas ? areas.map(area => storefrontAreaStatusKey(area.id)) : Object.keys(value).filter(key => areaKeyPattern.test(key));
+  const defaults = [
+    ...Object.entries(DEFAULT_SECTION_STATUS).map(([key, status]) => [key, status.message]),
+    ...areaKeys.map(key => [key, maintenanceMessage]),
+  ];
+  return Object.fromEntries(defaults.map(([key, message]) => [key, {
+    enabled: value[key]?.enabled !== false,
+    message: String(value[key]?.message || '').trim() || message,
+  }]));
+};
 
-  const [setting] = await Setting.findOrCreate({
-    where: { key: SETTING_KEY },
-    defaults: { value },
+const getMarketplaceSectionStatus = async (areas) => {
+  const setting = await Setting.findOne({ where: settingWhere });
+  return normalizeSectionStatus(parseSectionStatus(setting?.value), areas);
+};
+
+const saveMarketplaceSectionStatus = async (input, areas) => {
+  const [entry] = await Setting.findOrCreate({ where: settingWhere, defaults: { value: '{}' } });
+  return Setting.sequelize.transaction(async transaction => {
+    const setting = await Setting.findByPk(entry.id, { transaction, lock: transaction.LOCK.UPDATE });
+    const stored = parseSectionStatus(setting.value);
+    const allowed = normalizeSectionStatus(stored, areas);
+    const merged = Object.fromEntries(Object.entries(allowed).map(([key, status]) => [key, {
+      ...status, ...input[key],
+    }]));
+    const nextStatus = normalizeSectionStatus(merged, areas);
+    const value = JSON.stringify({ ...stored, ...nextStatus });
+    if (setting.value !== value) await setting.update({ value }, { transaction });
+    return nextStatus;
   });
-
-  if (setting.value !== value) {
-    setting.value = value;
-    await setting.save();
-  }
-
-  return nextStatus;
 };
 
 const resolveSectionKeyForProduct = (product) => {
@@ -99,15 +102,20 @@ const resolveSectionKeyForProduct = (product) => {
   return SECTION_KEYS.CUSTOM;
 };
 
-const assertMarketplaceSectionOpenForProduct = async (product) => {
-  const sectionKey = resolveSectionKeyForProduct(product);
-  const status = await getMarketplaceSectionStatus();
-  const section = status[sectionKey] || DEFAULT_SECTION_STATUS[sectionKey];
+const resolveProductMaintenance = (sections, sourceKey, areaId) => {
+  const areaKey = storefrontAreaStatusKey(areaId);
+  const key = areaId && sections[areaKey]?.enabled === false ? areaKey : sourceKey;
+  const section = sections[key];
+  return section?.enabled === false ? { key, message: section.message || maintenanceMessage } : null;
+};
 
-  if (section?.enabled === false) {
-    const error = new Error(section.message || 'Khu này đang bảo trì. Vui lòng quay lại sau.');
+const assertMarketplaceSectionOpenForProduct = async (product) => {
+  const sections = await getMarketplaceSectionStatus();
+  const maintenance = resolveProductMaintenance(sections, resolveSectionKeyForProduct(product), product.category?.storefrontAreaId);
+  if (maintenance) {
+    const error = new Error(maintenance.message);
     error.status = 503;
-    error.sectionKey = sectionKey;
+    error.sectionKey = maintenance.key;
     throw error;
   }
 };
@@ -118,6 +126,8 @@ module.exports = {
   normalizeSectionKey,
   getMarketplaceSectionStatus,
   saveMarketplaceSectionStatus,
+  storefrontAreaStatusKey,
+  resolveProductMaintenance,
   resolveSectionKeyForProduct,
   assertMarketplaceSectionOpenForProduct,
 };

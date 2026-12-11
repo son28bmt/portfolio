@@ -1,3 +1,5 @@
+const { resolveProductMaintenance, storefrontAreaStatusKey } = require('./marketplace-section-status.service');
+
 const categorySections = { cards: 'card', social: 'service', accounts: 'custom', topup: 'topup' };
 const sectionCategories = Object.fromEntries(Object.entries(categorySections).map(([category, section]) => [section, category]));
 
@@ -122,14 +124,16 @@ function buildStorefrontCatalog(products, sections, resolveSection) {
     const fields = storefrontFields(config.storefront);
     const section = resolveSection(product);
     const category = sectionCategories[section];
-    const enabled = sections[section]?.enabled !== false;
     const area = product.category?.storefrontArea;
+    const maintenance = resolveProductMaintenance(sections, section, area?.id);
+    const enabled = !maintenance;
     const publishedCategory = area ? storefrontArea(area) : storefrontCategory(product.category);
     const groupPrefix = publishedCategory ? `dm-${product.category.id}-` : '';
     const identity = classify(product, config, fields, category, groupPrefix);
     const key = identity.slug;
     const group = groups.get(key) || {
       ...identity, ...fields, category, section, enabled, storefrontCategory: publishedCategory,
+      maintenanceMessage: maintenance?.message || '',
       ...(area && { facet: product.category.name }),
       image: fields.image || safeImage(config.imageUrl), options: [], search: [],
     };
@@ -198,7 +202,13 @@ function paginateCatalog(groups, sections, query, publishedCategories = [], area
   const inputPage = Number(query.page || 1);
   const page = Number.isSafeInteger(inputPage) && inputPage > 0 ? Math.min(inputPage, totalPages) : 1;
   const hasTopup = groups.some(group => group.category === 'topup' && group.enabled && !group.storefrontCategory);
-  return { items: matches.slice((page - 1) * size, page * size).map(storefrontSummary), page, totalPages, total: matches.length, facets, sections, categories: categoryList, hasTopup };
+  const area = isArea && areas.find(item => storefrontArea(item).key === category);
+  const statusKey = area ? storefrontAreaStatusKey(area.id) : categorySections[category];
+  const sectionStatus = sections[statusKey] || null;
+  return {
+    items: matches.slice((page - 1) * size, page * size).map(storefrontSummary),
+    page, totalPages, total: matches.length, facets, sections, sectionStatus, categories: categoryList, hasTopup,
+  };
 }
 
 module.exports = { buildStorefrontCatalog, paginateCatalog, slugify, storefrontArea, storefrontCategory, storefrontFields, storefrontSummary };

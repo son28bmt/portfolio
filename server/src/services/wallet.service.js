@@ -19,6 +19,7 @@ const {
 } = require('./donate.service');
 const { sendMarketplaceDeliveryEmail } = require('./email.service');
 const { ensureMemberSchema } = require('./member-schema.service');
+const { ensureMarketplaceSchema } = require('./marketplace-schema.service');
 const { getAccountBundle } = require('./account.service');
 const {
   FULFILLMENT_STATUSES,
@@ -392,6 +393,7 @@ const getWalletPurchase = async (userId, orderId) => {
 
 const walletCheckout = async (userId, { productId, orderInput = {}, expectedAmount }) => {
   await ensureMemberSchema();
+  await ensureMarketplaceSchema();
   const cleanProductId = Number(productId || 0);
   if (!Number.isInteger(cleanProductId) || cleanProductId <= 0) {
     const error = new Error('productId khong hop le.');
@@ -424,7 +426,9 @@ const walletCheckout = async (userId, { productId, orderInput = {}, expectedAmou
       lock: transaction.LOCK.UPDATE,
     });
 
-    const product = await Product.findByPk(cleanProductId, { transaction });
+    const product = await Product.findByPk(cleanProductId, {
+      transaction, include: [{ association: 'category', attributes: ['storefrontAreaId'] }],
+    });
     if (!product) {
       const error = new Error('San pham khong ton tai.');
       error.status = 404;

@@ -105,7 +105,7 @@ function Catalog({ category: defaultCategory = 'all' }) {
   const sections = lastResult?.sections;
   const hasTopup = lastResult?.hasTopup;
   const sectionKey = { social: 'service', cards: 'card', accounts: 'custom', topup: 'topup' }[category];
-  const section = sections?.[sectionKey];
+  const section = result?.sectionStatus || sections?.[sectionKey];
   const categories = hasTopup || category === 'topup' ? Object.keys(categoryIcons) : Object.keys(categoryIcons).filter(key => key !== 'topup');
   const search = params.toString();
   const title = metadata ? `${metadata.label} | Cửa hàng số` : 'Cửa hàng số | Nguyễn Quang Sơn';

@@ -217,7 +217,9 @@ const createOrderIntent = async ({ email, productId, orderInput = {}, bankKey = 
     raise(400, 'product_id khong hop le.');
   }
 
-  const product = await Product.findByPk(cleanProductId);
+  const product = await Product.findByPk(cleanProductId, {
+    include: [{ association: 'category', attributes: ['storefrontAreaId'] }],
+  });
   if (!product) {
     raise(404, 'San pham khong ton tai.');
   }

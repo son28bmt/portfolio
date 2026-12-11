@@ -36,7 +36,7 @@ function renderCatalog(template, category, result) {
   const definition = categoryMetadata(category, result.categories);
   const heading = definition?.label || 'Cửa hàng số';
   const description = definition?.description || storeDescription;
-  const section = result.sections[{ social: 'service', cards: 'card', topup: 'topup', accounts: 'custom' }[category]];
+  const section = result.sectionStatus || result.sections[{ social: 'service', cards: 'card', topup: 'topup', accounts: 'custom' }[category]];
   const list = section?.enabled === false ? `<p>${escapeHtml(section.message)}</p>` : result.items.map(product => `
     <article><h2>${link(productPath(product.slug), product.name)}</h2>
     <p>${escapeHtml(product.price ? `${product.priceFrom ? 'Từ ' : ''}${money(product.price)}${units[product.pricingModel] || ''}` : 'Giá theo gói')}</p>

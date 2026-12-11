@@ -93,3 +93,22 @@ test('a storefront area collects multiple child categories and offers the child 
   assert.deepEqual(previous.redirect, { category: 'khu/file-so', facet: 'Mẫu thiết kế' });
   assert.equal(paginateCatalog(groups, {}, { category: 'accounts' }, [designs], [area]).total, 1);
 });
+
+test('area maintenance blocks only products in that area and respects source maintenance', () => {
+  const first = { id: 30, name: 'File số', slug: 'file-so' };
+  const second = { id: 40, name: 'Voucher', slug: 'voucher' };
+  const item = (id, area) => ({
+    id, name: `Test item ${id}`, price: 15000, quantity: 1, section: 'custom',
+    category: { id, name: `Child ${id}`, storefrontArea: area },
+  });
+  const maintenance = { enabled: false, message: 'Đang cập nhật file' };
+  const sections = { 'area:30': maintenance };
+  const groups = catalog([item(1, first), item(2, second)], sections);
+  const result = paginateCatalog(groups, sections, { category: 'khu/file-so' }, [], [first, second]);
+  assert.deepEqual(result.sectionStatus, maintenance);
+  assert.equal(result.items[0].available, false);
+  assert.equal(result.items[0].maintenanceMessage, maintenance.message);
+  assert.ok(result.categories.some(category => category.key === 'khu/file-so'));
+  assert.equal(groups[1].available, true);
+  assert.equal(catalog([item(2, second)], { custom: maintenance })[0].available, false);
+});

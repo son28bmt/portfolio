@@ -30,6 +30,7 @@ const {
   getMarketplaceSectionStatus,
   resolveSectionKeyForProduct,
   saveMarketplaceSectionStatus,
+  storefrontAreaStatusKey,
 } = require('../services/marketplace-section-status.service');
 const { buildStorefrontCatalog, paginateCatalog, slugify, storefrontFields, storefrontSummary } = require('../services/storefront-catalog');
 const { listSmmServices, getSmmBalance } = require('../services/smm-panel.service');
@@ -92,7 +93,7 @@ const publicGetCatalogProduct = async (req, res) => {
     const group = groups.find(item => item.slug === slug)
       || (productId && groups.find(item => item.options.some(option => String(option.id) === productId)));
     if (!group) return res.status(404).json({ message: 'Không tìm thấy sản phẩm.' });
-    return res.json({ ...storefrontSummary(group), options: group.options, maintenanceMessage: group.enabled ? '' : sections[group.section]?.message });
+    return res.json({ ...storefrontSummary(group), options: group.options });
   } catch (error) {
     return handleError(res, error);
   }
@@ -239,8 +240,9 @@ const adminGetProducts = async (req, res) => {
 
 const adminGetSectionStatus = async (req, res) => {
   try {
-    const sections = await getMarketplaceSectionStatus();
-    return res.json({ sections });
+    const areas = await listStorefrontAreas();
+    const sections = await getMarketplaceSectionStatus(areas);
+    return res.json({ sections, areas: areas.map(area => ({ ...area, statusKey: storefrontAreaStatusKey(area.id) })) });
   } catch (error) {
     return handleError(res, error);
   }
@@ -248,8 +250,9 @@ const adminGetSectionStatus = async (req, res) => {
 
 const adminUpdateSectionStatus = async (req, res) => {
   try {
-    const sections = await saveMarketplaceSectionStatus(req.body?.sections || req.body || {});
-    return res.json({ sections });
+    const areas = await listStorefrontAreas();
+    const sections = await saveMarketplaceSectionStatus(req.body?.sections || req.body || {}, areas);
+    return res.json({ sections, areas: areas.map(area => ({ ...area, statusKey: storefrontAreaStatusKey(area.id) })) });
   } catch (error) {
     return handleError(res, error);
   }

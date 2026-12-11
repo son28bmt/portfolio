@@ -1,49 +1,30 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Power, RefreshCw, Save, Wrench } from 'lucide-react';
 import api from '../../../services/api';
-
-const defaultSections = {
-  service: {
-    enabled: true,
-    message: 'Khu dịch vụ số đang bảo trì. Vui lòng quay lại sau.',
-  },
-  card: {
-    enabled: true,
-    message: 'Khu card và mã số đang bảo trì. Vui lòng quay lại sau.',
-  },
-  topup: {
-    enabled: true,
-    message: 'Khu topup dang bao tri. Vui long quay lai sau.',
-  },
-  custom: {
-    enabled: true,
-    message: 'Khu Account & key đang bảo trì. Vui lòng quay lại sau.',
-  },
-};
 
 const sectionMeta = [
   {
     key: 'service',
-    label: 'Dịch vụ số',
-    description: 'Ảnh hưởng /cua-hang/dich-vu và các sản phẩm supplier SMM.',
+    label: 'Dịch vụ social',
+    description: 'Tạm dừng khu Dịch vụ social và toàn bộ sản phẩm từ nguồn SMM.',
     tone: 'cyan',
   },
   {
     key: 'card',
-    label: 'Card và mã số',
-    description: 'Ảnh hưởng /cua-hang/card và các sản phẩm digital_code.',
+    label: 'Thẻ & mã số',
+    description: 'Tạm dừng khu Thẻ & mã số và toàn bộ sản phẩm từ nguồn mã số.',
     tone: 'fuchsia',
   },
   {
     key: 'topup',
-    label: 'Topup',
-    description: 'Anh huong /cua-hang/topup va cac san pham nap tien truc tiep.',
+    label: 'Nạp tiền nhanh',
+    description: 'Tạm dừng khu Nạp tiền nhanh và toàn bộ sản phẩm nạp trực tiếp.',
     tone: 'amber',
   },
   {
     key: 'custom',
-    label: 'Account & key',
-    description: 'Ảnh hưởng /cua-hang/account và các sản phẩm kho nội bộ.',
+    label: 'Tài khoản & key',
+    description: 'Tạm dừng khu Tài khoản & key và toàn bộ sản phẩm từ kho nội bộ.',
     tone: 'emerald',
   },
 ];
@@ -55,50 +36,48 @@ const toneClasses = {
   emerald: 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200',
 };
 
-const normalizeSections = (value = {}) =>
-  Object.fromEntries(
-    Object.entries(defaultSections).map(([key, fallback]) => [
-      key,
-      {
-        enabled: value?.[key]?.enabled !== false,
-        message: String(value?.[key]?.message || fallback.message),
-      },
-    ]),
-  );
-
 const TabMaintenance = ({ setError, setNotice, refreshKey }) => {
-  const [sections, setSections] = useState(defaultSections);
-  const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState(null);
+  const [changes, setChanges] = useState({});
+  const [reload, setReload] = useState(0);
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  const disabledCount = useMemo(
-    () => Object.values(sections).filter((item) => item.enabled === false).length,
-    [sections],
-  );
-
-  const fetchStatus = async ({ silent = false } = {}) => {
-    if (!silent) setLoading(true);
-    setError('');
-
-    try {
-      const { data } = await api.get('/admin/section-status');
-      setSections(normalizeSections(data?.sections));
-    } catch (err) {
-      setError(err?.response?.data?.message || 'Không thể tải trạng thái bảo trì.');
-    } finally {
-      if (!silent) setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    fetchStatus({ silent: true });
-  }, [refreshKey]);
+    if (saving) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    setLoading(true);
+    api.get('/admin/section-status', { signal })
+      .then(({ data }) => {
+        if (!signal.aborted) setStatus(data);
+      })
+      .catch(error => {
+        if (!signal.aborted) setError(error.response?.data?.message || 'Không thể tải trạng thái bảo trì.');
+      })
+      .finally(() => { if (!signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [refreshKey, reload, saving, setError]);
+
+  const sections = [...sectionMeta, ...(status?.areas || []).map(area => ({
+    key: area.statusKey,
+    label: area.name,
+    description: 'Áp dụng cho các sản phẩm thuộc khu bán hàng này.',
+    tone: 'cyan',
+  }))];
+  const rows = sections.map(section => ({
+    ...section,
+    ...status?.sections?.[section.key],
+    ...changes[section.key],
+  }));
+  const disabledCount = rows.filter(section => section.enabled === false).length;
+  const hasChanges = rows.some(section => Object.hasOwn(changes, section.key));
 
   const updateSection = (key, patch) => {
-    setSections((prev) => ({
+    setChanges((prev) => ({
       ...prev,
       [key]: {
-        ...(prev[key] || defaultSections[key]),
+        ...prev[key],
         ...patch,
       },
     }));
@@ -110,8 +89,9 @@ const TabMaintenance = ({ setError, setNotice, refreshKey }) => {
     setNotice('');
 
     try {
-      const { data } = await api.put('/admin/section-status', { sections });
-      setSections(normalizeSections(data?.sections));
+      const { data } = await api.put('/admin/section-status', { sections: changes });
+      setStatus(data);
+      setChanges({});
       setNotice('Đã cập nhật trạng thái bảo trì của cửa hàng.');
     } catch (err) {
       setError(err?.response?.data?.message || 'Không thể lưu trạng thái bảo trì.');
@@ -138,7 +118,7 @@ const TabMaintenance = ({ setError, setNotice, refreshKey }) => {
         <div className="flex flex-wrap gap-3">
           <button
             type="button"
-            onClick={() => fetchStatus()}
+            onClick={() => { setError(''); setReload(value => value + 1); }}
             disabled={loading || saving}
             className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-bold text-white/85 hover:bg-white/10 disabled:opacity-60"
           >
@@ -148,7 +128,7 @@ const TabMaintenance = ({ setError, setNotice, refreshKey }) => {
           <button
             type="button"
             onClick={saveStatus}
-            disabled={saving}
+            disabled={loading || saving || !hasChanges}
             className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-white hover:bg-primary/90 disabled:opacity-60"
           >
             <Save className="h-4 w-4" />
@@ -157,9 +137,12 @@ const TabMaintenance = ({ setError, setNotice, refreshKey }) => {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+      {loading && !status && <p role="status" className="flex items-center gap-2 text-sm text-white/60">
+        <RefreshCw className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" /> Đang tải các khu bán hàng…
+      </p>}
+      {status && <><div className="rounded-2xl border border-white/10 bg-white/5 p-4">
         <p className="text-sm text-white/60">
-          Hien co{' '}
+          Hiện có{' '}
           <span className={disabledCount > 0 ? 'font-bold text-orange-300' : 'font-bold text-emerald-300'}>
             {disabledCount}
           </span>{' '}
@@ -168,15 +151,14 @@ const TabMaintenance = ({ setError, setNotice, refreshKey }) => {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-3">
-        {sectionMeta.map((section) => {
-          const item = sections[section.key] || defaultSections[section.key];
-          const isEnabled = item.enabled !== false;
+        {rows.map((section) => {
+          const isEnabled = section.enabled !== false;
 
           return (
             <section key={section.key} className="rounded-2xl border border-white/10 bg-white/5 p-5">
               <div className="flex items-start justify-between gap-4">
-                <div>
-                  <span className={`rounded-full border px-3 py-1 text-[11px] font-bold ${toneClasses[section.tone]}`}>
+                <div className="min-w-0">
+                  <span className={`inline-block max-w-full break-words rounded-xl border px-3 py-1 text-[11px] font-bold ${toneClasses[section.tone]}`}>
                     {section.label}
                   </span>
                   <p className="mt-4 text-sm text-white/45">{section.description}</p>
@@ -184,12 +166,14 @@ const TabMaintenance = ({ setError, setNotice, refreshKey }) => {
                 <button
                   type="button"
                   onClick={() => updateSection(section.key, { enabled: !isEnabled })}
-                  className={`inline-flex h-11 w-20 items-center rounded-full border p-1 transition-colors ${
+                  disabled={saving}
+                  className={`inline-flex h-11 w-20 shrink-0 items-center rounded-full border p-1 transition-colors ${
                     isEnabled
                       ? 'justify-end border-emerald-400/20 bg-emerald-400/20 text-emerald-200'
                       : 'justify-start border-orange-400/20 bg-orange-400/20 text-orange-200'
                   }`}
                   aria-pressed={isEnabled}
+                  aria-label={`Mở bán tại ${section.label}`}
                   title={isEnabled ? 'Đang mở bán' : 'Đang bảo trì'}
                 >
                   <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-background">
@@ -199,7 +183,7 @@ const TabMaintenance = ({ setError, setNotice, refreshKey }) => {
               </div>
 
               <div className="mt-5 rounded-xl border border-white/10 bg-black/10 p-4">
-                <p className="text-xs uppercase tracking-[0.22em] text-white/40">Trang thai</p>
+                <p className="text-xs uppercase tracking-[0.22em] text-white/40">Trạng thái</p>
                 <p className={`mt-2 text-lg font-black ${isEnabled ? 'text-emerald-300' : 'text-orange-300'}`}>
                   {isEnabled ? 'Đang mở bán' : 'Đang bảo trì'}
                 </p>
@@ -210,7 +194,8 @@ const TabMaintenance = ({ setError, setNotice, refreshKey }) => {
                   Thông báo hiện trên client
                 </span>
                 <textarea
-                  value={item.message}
+                  value={section.message || ''}
+                  disabled={saving}
                   onChange={(event) => updateSection(section.key, { message: event.target.value })}
                   className="custom-scrollbar mt-2 min-h-[110px] w-full rounded-xl border border-white/10 bg-black/10 px-4 py-3 text-sm text-white outline-none focus:border-primary"
                 />
@@ -218,7 +203,7 @@ const TabMaintenance = ({ setError, setNotice, refreshKey }) => {
             </section>
           );
         })}
-      </div>
+      </div></>}
     </div>
   );
 };
