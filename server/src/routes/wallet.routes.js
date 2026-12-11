@@ -7,6 +7,7 @@ const {
   getWalletTopupStatus,
   listWalletLedger,
   listWalletPurchases,
+  getWalletPurchase,
   walletCheckout,
   processWalletWebhook,
 } = require('../services/wallet.service');
@@ -105,6 +106,18 @@ router.get('/purchases', async (req, res) => {
     return res.json(data);
   } catch (error) {
     return res.status(error.status || 500).json({ message: error.message });
+  }
+});
+
+router.get('/purchases/:id', async (req, res) => {
+  res.set('Cache-Control', 'private, no-store');
+  try {
+    const purchase = await getWalletPurchase(req.user.id, req.params.id);
+    if (!purchase) return res.status(404).json({ message: 'Không tìm thấy đơn hàng.' });
+    return res.json(purchase);
+  } catch (error) {
+    console.error('[Wallet] Cannot load purchase details:', error.message);
+    return res.status(500).json({ message: 'Chưa tải được chi tiết đơn hàng.' });
   }
 });
 

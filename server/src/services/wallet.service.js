@@ -23,6 +23,7 @@ const { getAccountBundle } = require('./account.service');
 const {
   FULFILLMENT_STATUSES,
   normalizeFulfillmentSource,
+  normalizeSourceConfig,
   buildProductSnapshot,
   buildSourceSnapshot,
   extractDeliveryText,
@@ -354,6 +355,38 @@ const listWalletPurchases = async (userId, { limit = 20, page = 1 } = {}) => {
     total: result.count,
     page: cleanPage,
     totalPages: Math.max(1, Math.ceil(result.count / cleanLimit)),
+  };
+};
+
+const getWalletPurchase = async (userId, orderId) => {
+  if (!/^[1-9]\d{0,19}$/.test(String(orderId))) return null;
+  await ensureMemberSchema();
+
+  const order = await Order.findOne({
+    where: { id: orderId, userId, paymentMethod: 'wallet' },
+    attributes: ['payment_ref', 'email', 'amount', 'status', 'fulfillmentStatus', 'fulfillmentPayload', 'productSnapshot', 'createdAt', 'paid_at'],
+    include: [{ model: Product, as: 'product', attributes: ['name'] }],
+  });
+  if (!order) return null;
+
+  const product = normalizeSourceConfig(order.productSnapshot);
+  const payload = normalizeSourceConfig(order.fulfillmentPayload);
+  const input = payload.requestInput;
+  const quantity = Number(input?.quantity ?? input?.qty);
+  const delivered = order.status === 'paid' && order.fulfillmentStatus === FULFILLMENT_STATUSES.DELIVERED;
+
+  return {
+    paymentRef: order.payment_ref,
+    productName: product.name || order.product?.name || 'Sản phẩm',
+    email: order.email,
+    amount: Number(order.amount),
+    status: order.status,
+    fulfillmentStatus: order.fulfillmentStatus,
+    createdAt: order.createdAt,
+    paidAt: order.paid_at,
+    quantity: Number.isSafeInteger(quantity) && quantity > 0 ? quantity : null,
+    target: sanitizeText(input?.phone || input?.targetLink, 1000),
+    deliveryText: delivered ? extractDeliveryText(payload) : '',
   };
 };
 
@@ -791,6 +824,7 @@ module.exports = {
   getWalletTopupStatus,
   listWalletLedger,
   listWalletPurchases,
+  getWalletPurchase,
   walletCheckout,
   processWalletWebhook,
   getAdminWalletUsers,
