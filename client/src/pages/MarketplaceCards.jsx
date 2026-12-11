@@ -481,7 +481,7 @@ const MarketplaceCards = () => {
   }
 
   return (
-    <div className="mx-auto max-w-[1480px] space-y-8 px-4 py-10 sm:px-6 xl:px-8">
+    <div className="site-page mx-auto max-w-[90rem] space-y-4 sm:space-y-5">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div>
           <div className="inline-flex items-center gap-2 rounded-full border border-fuchsia-400/20 bg-fuchsia-400/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.22em] text-fuchsia-100/80">
@@ -491,11 +491,11 @@ const MarketplaceCards = () => {
             <span className="text-white/35">/</span>
             <span>Card và mã số</span>
           </div>
-          <h1 className="mt-4 flex items-center gap-3 text-3xl font-black text-white md:text-5xl">
+          <h1 className="site-title mt-2 flex items-center gap-2.5 font-bold text-white">
             Card và mã số
-            <CreditCard className="h-8 w-8 text-fuchsia-200" />
+            <CreditCard className="size-6 shrink-0 text-fuchsia-200" />
           </h1>
-          <p className="mt-3 max-w-3xl text-sm leading-7 text-white/65 md:text-base">
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-white/65">
             Chọn nhà mạng hoặc loại thẻ, chọn đúng mệnh giá rồi thanh toán. Sau khi nhà cung cấp
             trả mã, hệ thống sẽ giao ngay trong khung tra cứu đơn hàng.
           </p>
@@ -584,7 +584,7 @@ const MarketplaceCards = () => {
           </div>
         </aside>
 
-        <div className="glass space-y-5 rounded-[28px] p-5 md:p-6">
+        <div className="site-card glass space-y-4 rounded-xl">
           <div className="rounded-[24px] border border-fuchsia-400/15 bg-[linear-gradient(180deg,rgba(22,10,34,0.94),rgba(10,7,17,0.98))] p-4">
             <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
               <div className="min-w-0 flex-1">
@@ -627,7 +627,7 @@ const MarketplaceCards = () => {
                     key={product.id}
                     type="button"
                     onClick={() => setSelectedProductId(product.id)}
-                    className={`group flex min-h-[230px] flex-col rounded-[26px] border p-4 text-left transition-all ${
+                    className={`group flex min-h-[11.5rem] flex-col rounded-[26px] border p-4 text-left transition-all ${
                       active
                         ? 'border-fuchsia-400/40 bg-[linear-gradient(180deg,rgba(39,14,51,0.96),rgba(18,10,29,0.98))] shadow-[0_0_36px_rgba(217,70,239,0.12)]'
                         : 'border-white/10 bg-[linear-gradient(180deg,rgba(18,10,29,0.96),rgba(10,8,18,0.98))] hover:border-fuchsia-400/20 hover:bg-[linear-gradient(180deg,rgba(28,12,40,0.96),rgba(12,9,21,0.98))]'
@@ -680,8 +680,8 @@ const MarketplaceCards = () => {
           )}
         </div>
 
-        <div className="space-y-6 xl:sticky xl:top-24">
-          <div className="glass space-y-5 rounded-[28px] border border-fuchsia-400/15 bg-[linear-gradient(180deg,rgba(22,10,34,0.96),rgba(11,8,20,0.98))] p-5 md:p-6">
+        <div className="site-sticky space-y-4 xl:sticky">
+          <div className="glass space-y-5 rounded-[28px] border border-fuchsia-400/15 bg-[linear-gradient(180deg,rgba(22,10,34,0.96),rgba(11,8,20,0.98))] site-card">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 className="text-xl font-bold text-white">Tóm tắt thanh toán</h2>
@@ -898,7 +898,7 @@ const MarketplaceCards = () => {
             )}
           </div>
 
-          <div className="glass space-y-4 rounded-[28px] p-5 md:p-6">
+          <div className="glass space-y-4 rounded-[28px] site-card">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 className="text-xl font-bold">Tra cứu đơn hàng</h2>

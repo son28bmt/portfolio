@@ -42,13 +42,13 @@ const PlaygroundTabs = ({ activeTool, onChangeTool }) => {
 };
 
 const PlaygroundLanding = ({ onOpenTool }) => (
-  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-12">
-    <div className="text-center space-y-6 max-w-3xl mx-auto">
-      <h1 className="text-3xl md:text-5xl font-bold flex items-center justify-center gap-4">
+  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-[var(--site-page-gap)]">
+    <div className="mx-auto max-w-3xl space-y-3 text-center">
+      <h1 className="site-title font-bold flex items-center justify-center gap-4">
         AI Playground
         <Sparkles className="text-primary w-6 h-6 md:w-8 md:h-8 animate-pulse" />
       </h1>
-      <p className="text-white/60 text-base md:text-lg leading-relaxed">
+      <p className="text-white/60 text-sm sm:text-base leading-relaxed">
         Đây là khu vực trải nghiệm các công cụ AI mình đang phát triển. Bạn có thể trò chuyện với AI, dịch phụ đề, hoặc tạo giọng đọc TTS ngay trong một trang duy nhất.
       </p>
       <button
@@ -64,7 +64,7 @@ const PlaygroundLanding = ({ onOpenTool }) => (
       {PLAYGROUND_TOOLS.map((tool) => {
         const Icon = tool.icon;
         return (
-          <div key={tool.key} className="glass rounded-3xl p-6 border border-white/10 space-y-4">
+          <div key={tool.key} className="site-card glass space-y-3 rounded-xl">
             <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center">
               <Icon className="w-5 h-5 text-primary" />
             </div>
@@ -85,20 +85,20 @@ const PlaygroundLanding = ({ onOpenTool }) => (
 
 const PlaygroundToolShell = ({ activeTool, onChangeTool, children }) => (
   <>
-    <div className="flex flex-col md:flex-row justify-between items-center mb-16 gap-8 text-center md:text-left">
+    <div className="mb-[var(--site-page-gap)] flex flex-col items-start justify-between gap-3 md:flex-row md:items-end">
       <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
-        <h1 className="text-3xl md:text-5xl font-bold mb-4 flex items-center justify-center md:justify-start gap-4">
+        <h1 className="site-title font-bold mb-4 flex items-center justify-center md:justify-start gap-4">
           AI Playground
           <Sparkles className="text-primary w-6 h-6 md:w-8 md:h-8 animate-pulse" />
         </h1>
-        <p className="text-white/50 text-base md:text-lg max-w-xl mx-auto md:mx-0">
+        <p className="text-white/50 text-sm sm:text-base max-w-xl mx-auto md:mx-0">
           Chọn một công cụ bên dưới để trải nghiệm. Mỗi công cụ có đường dẫn riêng để bạn có thể chia sẻ trực tiếp.
         </p>
       </motion.div>
       <PlaygroundTabs activeTool={activeTool} onChangeTool={onChangeTool} />
     </div>
 
-    <div className="min-h-[600px] flex items-stretch">
+    <div className="flex min-w-0 items-stretch">
       <motion.div key={activeTool} initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} className="w-full">
         {children}
       </motion.div>
@@ -114,7 +114,7 @@ const Playground = () => {
   };
 
   return (
-    <div className="py-12 max-w-6xl mx-auto px-4">
+    <div className="site-page site-balanced">
       <Routes>
         <Route index element={<PlaygroundLanding onOpenTool={handleOpenTool} />} />
         <Route path="chat" element={<PlaygroundToolShell activeTool="chat" onChangeTool={handleOpenTool}><AIChatDemoLocalHistory /></PlaygroundToolShell>} />
@@ -308,8 +308,8 @@ const AIChatDemoLocalHistory = () => {
   };
 
   return (
-    <div className="glass rounded-[24px] md:rounded-[32px] overflow-hidden flex flex-col h-[500px] md:h-[600px]">
-      <div className="p-4 md:p-6 bg-white/5 border-b border-white/5 flex items-center justify-between gap-4">
+    <div className="site-tool-chat glass flex flex-col overflow-hidden rounded-xl">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-white/5 bg-white/5 p-3">
         <div className="flex items-center gap-4">
           <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-primary flex items-center justify-center">
             <Sparkles className="w-4 h-4 md:w-5 md:h-5 text-white" />
@@ -343,7 +343,7 @@ const AIChatDemoLocalHistory = () => {
         </div>
       </div>
 
-      <div className="flex-grow overflow-y-auto p-4 md:p-6 space-y-6 custom-scrollbar">
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-3 custom-scrollbar">
         <p className="text-[10px] text-white/30 text-center">Lịch sử chat chỉ lưu trên trình duyệt này.</p>
 
         {messages.map((msg, i) => (
@@ -412,7 +412,7 @@ const AIChatDemoLocalHistory = () => {
         />
       </div>
 
-      <form onSubmit={handleSend} className="p-4 md:p-6 bg-white/5 border-t border-white/5 flex gap-2 md:gap-3 items-center">
+      <form onSubmit={handleSend} className="flex shrink-0 items-center gap-2 border-t border-white/5 bg-white/5 p-2 sm:p-3">
         <input 
           type="file" 
           ref={fileInputRef} 
@@ -434,7 +434,7 @@ const AIChatDemoLocalHistory = () => {
           onChange={(e) => setInput(e.target.value)}
           onPaste={handlePaste}
           placeholder="Nhập câu hỏi hoặc nhấn Ctrl+V để dán ảnh..."
-          className="flex-grow bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-xs md:text-sm focus:outline-none focus:border-primary transition-colors"
+          className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-base transition-colors focus:border-primary focus:outline-none sm:text-sm"
         />
         <button
           type="submit"
@@ -622,7 +622,7 @@ const SubTranslatorDemo = () => {
   };
 
   return (
-    <div className="glass rounded-[32px] p-8 md:p-12 flex flex-col items-center justify-center text-center h-full min-h-[600px] relative overflow-hidden">
+    <div className="site-card glass relative flex min-h-[19rem] flex-col items-center justify-center overflow-hidden rounded-xl text-center">
       
       {/* Turnstile Widget */}
       {(step === 1 || step === 3) && (
@@ -860,7 +860,7 @@ const TTSDemo = () => {
   };
 
   return (
-    <div className="glass rounded-[32px] p-6 md:p-12 flex flex-col items-center justify-center text-center h-[500px] md:h-[600px] relative overflow-hidden">
+    <div className="site-card glass relative flex min-h-[19rem] flex-col items-center justify-center overflow-hidden rounded-xl text-center">
       
       {/* Turnstile Widget */}
       {step === 1 && (

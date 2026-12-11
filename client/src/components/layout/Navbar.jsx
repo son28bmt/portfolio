@@ -22,9 +22,11 @@ const Navbar = () => {
 
   // Lock body scroll when mobile menu is open
   useEffect(() => {
-    document.body.style.overflow = isOpen ? 'hidden' : 'unset';
+    if (!isOpen) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     return () => {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = previousOverflow;
     };
   }, [isOpen]);
 
@@ -64,12 +66,12 @@ const Navbar = () => {
       <motion.nav
         initial={{ y: -100 }}
         animate={{ y: 0 }}
-        className="glass fixed left-0 right-0 top-0 z-50 flex h-16 items-center lg:h-20"
+        className="site-nav glass fixed inset-x-0 top-0 z-50 flex items-center"
       >
         <div className="container mx-auto flex items-center justify-between px-3 sm:px-4 lg:px-6">
           <Link
             to="/"
-            className="text-gradient z-50 shrink-0 font-display text-lg font-bold whitespace-nowrap sm:text-xl lg:text-2xl"
+            className="text-gradient z-50 shrink-0 whitespace-nowrap font-display text-base font-bold sm:text-lg xl:text-xl"
           >
             Nguyen Quang Son
           </Link>
@@ -139,20 +141,20 @@ const Navbar = () => {
             {isAuthenticated && (
               <Link
                 to="/tai-khoan"
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs font-medium text-white/80 transition-colors hover:bg-white/10"
+                className="inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2 text-xs font-medium text-white/80 transition-colors hover:bg-white/10"
                 aria-label="Tài khoản"
               >
                 <UserCircle2 className="h-3.5 w-3.5 text-secondary" />
-                <span className="max-w-[80px] truncate sm:max-w-[120px]">
+                <span className="hidden max-w-[80px] truncate min-[400px]:inline sm:max-w-[120px]">
                   {account?.fullName || account?.username || 'Tài khoản'}
                 </span>
               </Link>
             )}
 
             <button
-              className="rounded-xl border border-white/10 bg-white/5 p-2 text-white transition-colors hover:bg-white/10"
+              className="grid size-11 place-items-center rounded-xl border border-white/10 bg-white/5 text-white transition-colors hover:bg-white/10"
               onClick={() => setIsOpen(!isOpen)}
-              aria-label="Toggle menu"
+              aria-label={isOpen ? 'Đóng menu' : 'Mở menu'}
               aria-expanded={isOpen}
             >
               {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -169,10 +171,10 @@ const Navbar = () => {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: '100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-            className="fixed inset-0 z-40 overflow-y-auto bg-background/95 backdrop-blur-xl lg:hidden"
+            className="site-nav-drawer fixed inset-x-0 bottom-0 z-40 overflow-y-auto bg-background/95 backdrop-blur-xl lg:hidden"
           >
-            <div className="flex min-h-full flex-col items-center justify-center px-6 py-20">
-              <ul className="flex flex-col gap-6 text-center">
+            <div className="mx-auto flex max-w-md flex-col px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+              <ul className="grid grid-cols-2 gap-2">
                 {navLinks.map((link, i) => (
                   <motion.li
                     key={link.path}
@@ -183,8 +185,8 @@ const Navbar = () => {
                     <Link
                       to={link.path}
                       onClick={() => setIsOpen(false)}
-                      className={`text-xl font-semibold transition-colors hover:text-primary ${
-                        isLinkActive(link.path) ? 'text-primary' : 'text-white'
+                      className={`flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold transition-colors hover:bg-white/5 hover:text-primary ${
+                        isLinkActive(link.path) ? 'bg-primary/10 text-primary' : 'text-white'
                       }`}
                     >
                       {link.name}
@@ -193,13 +195,13 @@ const Navbar = () => {
                 ))}
               </ul>
 
-              <div className="mt-8 flex w-full max-w-xs flex-col gap-3">
+              <div className="mt-4 grid grid-cols-2 gap-2 border-t border-white/10 pt-4">
                 {isAuthenticated ? (
                   <>
                     <Link
                       to="/tai-khoan"
                       onClick={() => setIsOpen(false)}
-                      className="flex items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-6 py-3 text-base font-semibold text-white transition hover:bg-white/10"
+                      className="flex min-w-0 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-2 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
                     >
                       <UserCircle2 className="h-5 w-5 text-secondary" />
                       <span className="truncate">
@@ -212,7 +214,7 @@ const Navbar = () => {
                         setIsOpen(false);
                         logout();
                       }}
-                      className="rounded-2xl border border-red-500/20 bg-red-500/10 px-6 py-3 text-base font-semibold text-red-300 transition hover:bg-red-500/20"
+                      className="rounded-xl border border-red-500/20 bg-red-500/10 px-2 py-2.5 text-sm font-semibold text-red-300 transition hover:bg-red-500/20"
                     >
                       Đăng xuất
                     </button>
@@ -222,14 +224,14 @@ const Navbar = () => {
                     <Link
                       to="/dang-nhap"
                       onClick={() => setIsOpen(false)}
-                      className="flex items-center justify-center rounded-2xl border border-white/10 bg-white/5 px-6 py-3 text-base font-semibold text-white transition hover:bg-white/10"
+                      className="flex items-center justify-center rounded-xl border border-white/10 bg-white/5 px-2 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
                     >
                       Đăng nhập
                     </Link>
                     <Link
                       to="/dang-ky"
                       onClick={() => setIsOpen(false)}
-                      className="flex items-center justify-center rounded-2xl bg-primary px-6 py-3 text-base font-semibold text-white transition hover:bg-primary/90"
+                      className="flex items-center justify-center rounded-xl bg-primary px-2 py-2.5 text-sm font-semibold text-white transition hover:bg-primary/90"
                     >
                       Đăng ký
                     </Link>

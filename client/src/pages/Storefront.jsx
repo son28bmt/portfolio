@@ -132,36 +132,36 @@ function Catalog({ category = 'all' }) {
       <StoreMeta title={title} description={metadata?.description || storeDescription}
         canonical={`${siteUrl}${catalogPath(category, currentPage)}`} noindex={Boolean(query || facet || section?.enabled === false)} />
       <header className="storefront-hero">
-        <div className="storefront-hero-top">
-          <h1>{metadata?.label || 'Cửa hàng số'}</h1>
-          <Link to={`${storePath}/tra-cuu`} className="storefront-button"><PackageSearch size={18} /> Tra cứu đơn</Link>
-        </div>
+        <h1>{metadata?.label || 'Cửa hàng số'}</h1>
         <div className="storefront-search" role="search">
-          <Search size={20} aria-hidden="true" />
+          <Search size={17} aria-hidden="true" />
           <input type="search" aria-label="Tìm sản phẩm" placeholder="Tìm thẻ Viettel, dịch vụ TikTok, VPN…" maxLength={120}
             value={query} onChange={event => update('q', event.target.value, true)} />
           {query && <button type="button" aria-label="Xóa tìm kiếm" onClick={() => update('q', '', true)}><X size={18} /></button>}
         </div>
+        <Link to={`${storePath}/tra-cuu`} className="storefront-button"><PackageSearch size={16} /> Tra cứu đơn</Link>
       </header>
 
-      <nav aria-label="Danh mục cửa hàng" className="storefront-categories">
-        {categories.map(key => {
-          const Icon = categoryIcons[key];
-          return <Link to={categoryLink(key)} aria-current={key === category ? 'page' : undefined} key={key}>
-            <Icon size={17} aria-hidden="true" />{storeCategories[key]?.label || 'Tất cả'}
-          </Link>;
-        })}
-      </nav>
+      <div className="storefront-filters">
+        <nav aria-label="Danh mục cửa hàng" className="storefront-categories">
+          {categories.map(key => {
+            const Icon = categoryIcons[key];
+            return <Link to={categoryLink(key)} aria-current={key === category ? 'page' : undefined} key={key}>
+              <Icon size={15} aria-hidden="true" />{storeCategories[key]?.label || 'Tất cả'}
+            </Link>;
+          })}
+        </nav>
 
-      {metadata && section?.enabled !== false && (lastResult?.facets?.length > 0 || facet) && (
-        <label className="storefront-facet">
-          {metadata.facet}
-          <select value={facet} onChange={event => update('nhom', event.target.value)}>
-            <option value="">Tất cả</option>
-            {[...new Set([...(lastResult?.facets || []), ...(facet ? [facet] : [])])].map(value => <option key={value}>{value}</option>)}
-          </select>
-        </label>
-      )}
+        {metadata && section?.enabled !== false && (lastResult?.facets?.length > 0 || facet) && (
+          <label className="storefront-facet">
+            {metadata.facet}
+            <select value={facet} onChange={event => update('nhom', event.target.value)}>
+              <option value="">Tất cả</option>
+              {[...new Set([...(lastResult?.facets || []), ...(facet ? [facet] : [])])].map(value => <option key={value}>{value}</option>)}
+            </select>
+          </label>
+        )}
+      </div>
 
       <section aria-labelledby="storefront-results" className="storefront-results" aria-busy={request.loading}>
         <div className="storefront-results-top">
@@ -175,8 +175,8 @@ function Catalog({ category = 'all' }) {
               <article className="storefront-card" key={product.slug}>
                 <ProductArt product={product} />
                 <div className="storefront-card-content">
-                  <span className="storefront-card-category">{storeCategories[product.category].label}</span>
-                  <h3>{product.name}</h3>
+                  {category === 'all' && <span className="storefront-card-category">{storeCategories[product.category].label}</span>}
+                  <h3 title={product.name}>{product.name}</h3>
                   <p className="storefront-price">{product.price ? <>
                     {product.priceFrom && <small>Từ </small>}{money(product.price)}<small>{units[product.pricingModel]}</small>
                   </> : 'Giá theo gói'}</p>
@@ -243,5 +243,5 @@ function TrackOrder() {
 
 export default function Storefront({ category, view }) {
   useEffect(() => { window.scrollTo(0, 0); }, []);
-  return <div className="storefront">{view === 'product' ? <ProductDetails /> : view === 'track' ? <TrackOrder /> : <Catalog category={category} />}</div>;
+  return <div className={view ? 'storefront storefront-narrow' : 'storefront site-balanced'}>{view === 'product' ? <ProductDetails /> : view === 'track' ? <TrackOrder /> : <Catalog category={category} />}</div>;
 }

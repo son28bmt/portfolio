@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 
 const Terms = () => {
   return (
-    <div className="py-12 px-4 md:px-0 max-w-4xl mx-auto space-y-12">
+    <div className="site-page mx-auto max-w-4xl space-y-[var(--site-page-gap)]">
       <Link 
         to="/" 
         className="inline-flex items-center gap-2 text-white/40 hover:text-white transition-colors group mb-8"
@@ -16,12 +16,12 @@ const Terms = () => {
       <header className="space-y-4">
         <div className="flex items-center gap-3">
           <ShieldCheck className="text-primary w-8 h-8" />
-          <h1 className="text-4xl md:text-5xl font-black uppercase tracking-wider">Điều khoản sử dụng</h1>
+          <h1 className="site-title font-bold tracking-tight">Điều khoản sử dụng</h1>
         </div>
         <p className="text-white/40 italic">Cập nhật lần cuối: {new Date().toLocaleDateString('vi-VN')}</p>
       </header>
 
-      <section className="prose prose-invert max-w-none glass p-8 md:p-12 rounded-[40px] border-white/5 space-y-8">
+      <section className="prose prose-invert max-w-none site-card glass rounded-xl border-white/5 space-y-8">
         <div className="space-y-4">
           <h2 className="text-2xl font-bold text-secondary">1. Chấp nhận Điều khoản</h2>
           <p className="text-white/70 leading-relaxed">

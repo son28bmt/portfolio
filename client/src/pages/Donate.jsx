@@ -300,152 +300,37 @@ const Donate = () => {
   }, [remainingSeconds]);
 
   return (
-    <div className="py-12 max-w-6xl mx-auto px-4 md:px-0 space-y-10">
-      <div className="text-center md:text-left">
-        <h1 className="text-3xl md:text-5xl font-bold mb-4 flex items-center justify-center md:justify-start gap-3">
-          ỦNG HỘ TÁC GIẢ
-          <Gift className="text-primary w-8 h-8" />
+    <div className="site-page site-balanced space-y-[var(--site-page-gap)]">
+      <div className="text-left">
+        <h1 className="site-title mb-2 flex items-center gap-2.5 font-bold">
+          Ủng hộ tác giả
+          <Gift className="size-6 shrink-0 text-primary" />
         </h1>
         <p className="text-white/60 max-w-3xl">
-          Nếu những bài viết, công cụ hoặc dự án mã nguồn mở trên trang giúp ích được cho công việc của bạn, bạn có thể mời mình một ly cà phê. Sự ủng hộ của bạn là động lực để mình duy trì server và tiếp tục chia sẻ nhiều nội dung chất lượng hơn.
+          Bạn có thể mời mình một ly cà phê để ủng hộ chi phí duy trì website và các dự án.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <motion.section
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="glass rounded-[32px] p-6 md:p-8 space-y-6"
-        >
-          <div className="flex items-center justify-between gap-4">
-            <h2 className="text-xl md:text-2xl font-bold">Tổng quan donate</h2>
-            <button
-              onClick={fetchSummary}
-              className="px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-bold flex items-center gap-2 hover:bg-white/10"
-            >
-              <RefreshCw className="w-4 h-4" />
-              Làm mới
-            </button>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="bg-white/5 border border-white/10 rounded-2xl p-4">
-              <p className="text-xs uppercase tracking-wider text-white/40 mb-2">Tổng đã nhận</p>
-              <p className="text-lg md:text-2xl font-black text-green-300">
-                {summaryLoading ? '...' : formatVnd(summary.totalAmount)}
-              </p>
-            </div>
-            <div className="bg-white/5 border border-white/10 rounded-2xl p-4">
-              <p className="text-xs uppercase tracking-wider text-white/40 mb-2">Số lượt ủng hộ</p>
-              <p className="text-lg md:text-2xl font-black">
-                {summaryLoading ? '...' : summary.totalCount.toLocaleString('vi-VN')}
-              </p>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-bold text-white/70 uppercase tracking-wider flex items-center gap-2">
-                <Trophy className="w-4 h-4 text-amber-300" />
-                Top Donate
-              </h3>
-              <span className="text-[11px] text-white/40">Top 1 · 2 · 3</span>
-            </div>
-
-            {!summaryLoading && summary.topDonations.length === 0 ? (
-              <div className="text-sm text-white/40 bg-white/5 border border-white/10 rounded-xl p-4">
-                Chưa có bảng xếp hạng donate.
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-3 items-end gap-3 pt-1">
-                {TOP_PODIUM_SLOTS.map((slot) => {
-                  const donor = summary.topDonations[slot.rank - 1];
-                  const RankIcon = slot.icon;
-                  return (
-                    <div
-                      key={slot.rank}
-                      className={`rounded-2xl border p-3.5 transition-all ${slot.orderClass} ${slot.cardClass}`}
-                    >
-                      <div className="flex items-center justify-between gap-2 mb-2.5">
-                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-extrabold tracking-wide ${slot.badgeClass}`}>
-                          <RankIcon className={`w-3 h-3 ${slot.iconClass}`} />
-                          {slot.label}
-                        </span>
-                        {donor?.donationCount > 1 && (
-                          <span className="text-[10px] text-white/45">{donor.donationCount} lần</span>
-                        )}
-                      </div>
-
-                      {summaryLoading ? (
-                        <div className="space-y-2 animate-pulse">
-                          <div className="h-4 bg-white/10 rounded w-3/4" />
-                          <div className="h-4 bg-white/10 rounded w-1/2" />
-                        </div>
-                      ) : donor ? (
-                        <div className="space-y-1 min-w-0">
-                          <p className="font-bold text-sm text-white truncate" title={donor.donorName}>
-                            {donor.donorName}
-                          </p>
-                          <p className={`font-black text-sm ${slot.amountClass}`}>
-                            {formatVnd(donor.amount)}
-                          </p>
-                        </div>
-                      ) : (
-                        <div className="space-y-1">
-                          <p className="text-xs font-medium text-white/35">Chưa có</p>
-                          <p className="text-xs font-bold text-white/20">—</p>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          <div className="space-y-3">
-            <h3 className="text-sm font-bold text-white/70 uppercase tracking-wider">Người ủng hộ gần đây</h3>
-            <div className="space-y-2 max-h-[360px] overflow-y-auto pr-1">
-              {!summaryLoading && summary.latestDonations.length === 0 ? (
-                <div className="text-sm text-white/40 bg-white/5 border border-white/10 rounded-xl p-4">
-                  Chưa có giao dịch donate nào.
-                </div>
-              ) : (
-                summary.latestDonations.map((item, index) => (
-                  <div
-                    key={`${item.donorName}-${item.paidAt}-${index}`}
-                    className="bg-white/5 border border-white/10 rounded-xl p-3 flex items-center justify-between gap-3"
-                  >
-                    <div>
-                      <p className="font-semibold text-sm">{item.donorName}</p>
-                      <p className="text-xs text-white/40">{formatDateTime(item.paidAt)}</p>
-                    </div>
-                    <p className="font-bold text-green-300 text-sm">{formatVnd(item.amount)}</p>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-        </motion.section>
-
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <motion.section
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.05 }}
-          className="glass rounded-[32px] p-6 md:p-8 space-y-6"
+          className="site-card glass rounded-xl space-y-4"
         >
           {!intent ? (
-            <form onSubmit={handleCreateIntent} className="space-y-5">
-              <h2 className="text-xl md:text-2xl font-bold">Tạo mã QR donate</h2>
+            <form onSubmit={handleCreateIntent} className="space-y-4">
+              <h2 className="text-lg font-bold">Tạo mã QR donate</h2>
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <label className="text-xs font-bold text-white/50 uppercase tracking-wider">Tên hiển thị</label>
+                  <label htmlFor="donate-name" className="text-xs font-bold uppercase tracking-wider text-white/65">Tên hiển thị</label>
                   {isAccountDonorLocked && (
                     <span className="text-[11px] font-medium text-primary">Tự động theo tài khoản</span>
                   )}
                 </div>
                 <input
+                  id="donate-name"
                   value={effectiveDonorName}
                   onChange={(e) => {
                     if (!isAccountDonorLocked) {
@@ -454,7 +339,7 @@ const Donate = () => {
                   }}
                   readOnly={isAccountDonorLocked}
                   placeholder="Ví dụ: Nguyễn Văn A"
-                  className={`w-full border rounded-2xl px-4 py-3 text-sm focus:outline-none ${
+                  className={`w-full min-h-11 rounded-xl border px-3 py-2 text-base focus:outline-none sm:text-sm ${
                     isAccountDonorLocked
                       ? 'bg-white/[0.04] border-primary/30 text-white/90 cursor-not-allowed'
                       : 'bg-white/5 border-white/10 focus:border-primary'
@@ -470,13 +355,14 @@ const Donate = () => {
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-bold text-white/50 uppercase tracking-wider">Số tiền (VND)</label>
+                <label htmlFor="donate-amount" className="text-xs font-bold uppercase tracking-wider text-white/65">Số tiền (VND)</label>
                 <input
+                  id="donate-amount"
                   type="number"
                   value={form.amount}
                   onChange={(e) => setForm((prev) => ({ ...prev, amount: e.target.value }))}
                   placeholder="Nhập số tiền bạn muốn ủng hộ"
-                  className="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-primary"
+                  className="w-full min-h-11 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-base focus:border-primary focus:outline-none sm:text-sm"
                   min={1000}
                   step={1}
                   required
@@ -497,15 +383,12 @@ const Donate = () => {
                     </button>
                   ))}
                 </div>
-                <p className="text-[11px] text-white/40">
-                  Bạn có thể nhập số tiền bất kỳ. tôi không chê 
-                </p>
               </div>
 
               <button
                 type="submit"
                 disabled={creating}
-                className="w-full py-3.5 rounded-2xl bg-primary font-bold hover:bg-primary/90 transition-colors disabled:opacity-60"
+                className="w-full min-h-11 rounded-xl bg-primary px-3 py-2.5 text-sm font-bold hover:bg-primary/90 transition-colors disabled:opacity-60"
               >
                 {creating ? 'Đang tạo QR...' : 'Tạo mã QR thanh toán'}
               </button>
@@ -634,6 +517,122 @@ const Donate = () => {
               {error}
             </div>
           )}
+        </motion.section>
+
+        <motion.section
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="site-card glass rounded-xl lg:order-first space-y-4"
+        >
+          <div className="flex items-center justify-between gap-4">
+            <h2 className="text-lg font-bold">Tổng quan donate</h2>
+            <button
+              onClick={fetchSummary}
+              className="px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-bold flex items-center gap-2 hover:bg-white/10"
+            >
+              <RefreshCw className="w-4 h-4" />
+              Làm mới
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="bg-white/5 border border-white/10 rounded-2xl p-4">
+              <p className="text-xs uppercase tracking-wider text-white/40 mb-2">Tổng đã nhận</p>
+              <p className="text-lg md:text-2xl font-black text-green-300">
+                {summaryLoading ? '...' : formatVnd(summary.totalAmount)}
+              </p>
+            </div>
+            <div className="bg-white/5 border border-white/10 rounded-2xl p-4">
+              <p className="text-xs uppercase tracking-wider text-white/40 mb-2">Số lượt ủng hộ</p>
+              <p className="text-lg md:text-2xl font-black">
+                {summaryLoading ? '...' : summary.totalCount.toLocaleString('vi-VN')}
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-bold text-white/70 uppercase tracking-wider flex items-center gap-2">
+                <Trophy className="w-4 h-4 text-amber-300" />
+                Top Donate
+              </h3>
+              <span className="text-[11px] text-white/40">Top 1 · 2 · 3</span>
+            </div>
+
+            {!summaryLoading && summary.topDonations.length === 0 ? (
+              <div className="text-sm text-white/40 bg-white/5 border border-white/10 rounded-xl p-4">
+                Chưa có bảng xếp hạng donate.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-3 items-end gap-3 pt-1">
+                {TOP_PODIUM_SLOTS.map((slot) => {
+                  const donor = summary.topDonations[slot.rank - 1];
+                  const RankIcon = slot.icon;
+                  return (
+                    <div
+                      key={slot.rank}
+                      className={`rounded-2xl border p-3.5 transition-all ${slot.orderClass} ${slot.cardClass}`}
+                    >
+                      <div className="flex items-center justify-between gap-2 mb-2.5">
+                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-extrabold tracking-wide ${slot.badgeClass}`}>
+                          <RankIcon className={`w-3 h-3 ${slot.iconClass}`} />
+                          {slot.label}
+                        </span>
+                        {donor?.donationCount > 1 && (
+                          <span className="text-[10px] text-white/45">{donor.donationCount} lần</span>
+                        )}
+                      </div>
+
+                      {summaryLoading ? (
+                        <div className="space-y-2 animate-pulse">
+                          <div className="h-4 bg-white/10 rounded w-3/4" />
+                          <div className="h-4 bg-white/10 rounded w-1/2" />
+                        </div>
+                      ) : donor ? (
+                        <div className="space-y-1 min-w-0">
+                          <p className="font-bold text-sm text-white truncate" title={donor.donorName}>
+                            {donor.donorName}
+                          </p>
+                          <p className={`font-black text-sm ${slot.amountClass}`}>
+                            {formatVnd(donor.amount)}
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="space-y-1">
+                          <p className="text-xs font-medium text-white/35">Chưa có</p>
+                          <p className="text-xs font-bold text-white/20">—</p>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-3">
+            <h3 className="text-sm font-bold text-white/70 uppercase tracking-wider">Người ủng hộ gần đây</h3>
+            <div className="space-y-2 max-h-[360px] overflow-y-auto pr-1">
+              {!summaryLoading && summary.latestDonations.length === 0 ? (
+                <div className="text-sm text-white/40 bg-white/5 border border-white/10 rounded-xl p-4">
+                  Chưa có giao dịch donate nào.
+                </div>
+              ) : (
+                summary.latestDonations.map((item, index) => (
+                  <div
+                    key={`${item.donorName}-${item.paidAt}-${index}`}
+                    className="bg-white/5 border border-white/10 rounded-xl p-3 flex items-center justify-between gap-3"
+                  >
+                    <div>
+                      <p className="font-semibold text-sm">{item.donorName}</p>
+                      <p className="text-xs text-white/40">{formatDateTime(item.paidAt)}</p>
+                    </div>
+                    <p className="font-bold text-green-300 text-sm">{formatVnd(item.amount)}</p>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
         </motion.section>
       </div>
     </div>

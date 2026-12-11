@@ -20,9 +20,9 @@ const Account = () => {
   const initials = displayName.trim().split(/\s+/).slice(0, 2).map((word) => Array.from(word)[0]).join('');
 
   return (
-    <div className="mx-auto max-w-5xl py-3 sm:py-8">
-      <header className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-5 sm:mb-8 sm:pb-6">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Tài khoản</h1>
+    <div className="site-page site-balanced [--site-page-half-width:32rem]">
+      <header className="mb-[var(--site-page-gap)] flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+        <h1 className="site-title font-bold tracking-tight">Tài khoản</h1>
         <Link to="/cua-hang" className="inline-flex items-center gap-1.5 rounded-md px-2 py-2 text-sm font-semibold text-muted hover:text-text">
           Cửa hàng <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
         </Link>

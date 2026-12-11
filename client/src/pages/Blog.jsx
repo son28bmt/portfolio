@@ -94,15 +94,15 @@ const Blog = () => {
   }, [setParams]);
 
   return (
-    <div className="py-12 max-w-6xl mx-auto px-4 md:px-0 blog-page-shell">
-      <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-8">
+    <div className="site-page site-balanced blog-page-shell">
+      <div className="mb-[var(--site-page-gap)] flex flex-col items-start justify-between gap-3 md:flex-row md:items-end">
         <motion.div
           initial={{ opacity: 0, x: -20 }}
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true }}
           className="max-w-xl text-center md:text-left"
         >
-          <h1 className="text-3xl md:text-4xl font-bold mb-4 blog-display-font">Blog & Chia sẻ</h1>
+          <h1 className="site-title mb-2 font-bold blog-display-font">Blog & Chia sẻ</h1>
           <p className="text-white/50 text-base md:text-lg">
             Nơi tôi chia sẻ về hành trình lập trình, các bài học kinh nghiệm và những phát hiện thú vị trong thế giới công nghệ.
           </p>
@@ -118,7 +118,7 @@ const Blog = () => {
         />
       </div>
 
-      {query.length >= 2 && !loading && <p aria-live="polite" className="-mt-8 mb-6 text-xs text-white/40">
+      {query.length >= 2 && !loading && <p aria-live="polite" className="mb-3 text-xs text-white/55">
         {posts.length ? `Tìm thấy ${totalPosts} bài viết phù hợp` : 'Không có kết quả phù hợp'}
         {totalPages > 1 && ` · Trang ${page}/${totalPages}`}
       </p>}
@@ -140,7 +140,7 @@ const Blog = () => {
               className="group glass rounded-3xl overflow-hidden flex flex-col hover:border-secondary/30 transition-all hover:-translate-y-1"
             >
               <Link to={`/blog/${post.slug || post.id}`} className="block">
-                <div className="h-48 overflow-hidden relative">
+                <div className="relative h-[clamp(7rem,20vh,11rem)] overflow-hidden">
                   <img
                     src={post.image || 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=2670&auto=format&fit=crop'}
                     alt={post.title}

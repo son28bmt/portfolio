@@ -157,40 +157,40 @@ const Home = () => {
   }, [activeTechCategory]);
 
   return (
-    <div className="relative overflow-hidden pt-16 pb-20 md:pt-28 md:pb-36">
+    <div className="site-page relative overflow-hidden">
       {/* Background Lights */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full -z-10 opacity-25 pointer-events-none">
         <div className="absolute top-10 left-1/4 w-[500px] h-[500px] bg-primary/30 rounded-full blur-[140px]" />
         <div className="absolute top-40 right-1/4 w-[450px] h-[450px] bg-secondary/30 rounded-full blur-[140px]" />
       </div>
 
-      <div className="container mx-auto px-4 max-w-6xl">
+      <div className="site-balanced">
         {/* ==================== 1. HERO SECTION ==================== */}
-        <section className="flex flex-col items-center text-center mb-24 md:mb-36">
+        <section className="mb-[var(--site-section-gap)] flex flex-col items-center text-center">
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 px-4 py-2 mb-8 rounded-full bg-white/5 border border-white/10 text-xs sm:text-sm font-medium text-emerald-400 backdrop-blur-md"
+            className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-emerald-400"
           >
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             Sẵn sàng hợp tác cho dự án mới
           </motion.div>
 
-          <h1 className="text-3xl sm:text-5xl md:text-7xl font-extrabold mb-6 leading-tight tracking-tight">
+          <h1 className="site-hero-title mb-3 font-extrabold tracking-tight">
             Nguyễn Quang Sơn <br />
             <span className="text-gradient">Software Developer</span>
           </h1>
 
           {/* Typing Effect */}
-          <div className="h-10 sm:h-14 md:h-16 mb-6">
-            <p className="text-lg sm:text-2xl md:text-3xl font-display text-white/80">
+          <div className="mb-3 min-h-7">
+            <p className="font-display text-base text-white/80 sm:text-xl">
               {currentText}
-              <span className="animate-pulse bg-primary ml-1 inline-block w-1 h-5 sm:h-7 md:h-9 align-middle" />
+              <span className="ml-1 inline-block h-4 w-0.5 animate-pulse bg-primary align-middle" />
             </p>
           </div>
 
-          <p className="text-base sm:text-lg md:text-xl text-white/70 max-w-3xl mb-10 leading-relaxed">
+          <p className="mb-4 max-w-2xl text-sm leading-relaxed text-white/70 sm:text-base">
             Chuyên xây dựng các ứng dụng Web & Mobile tối ưu hiệu năng, giao diện hiện đại và trải nghiệm người dùng hoàn hảo.
           </p>
 
@@ -199,31 +199,31 @@ const Home = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.2 }}
-            className="flex flex-wrap justify-center gap-4 mb-16"
+            className="mb-[var(--site-page-gap)] flex flex-wrap justify-center gap-2"
           >
             <Link
               to="/du-an"
-              className="px-7 py-3.5 bg-primary hover:bg-primary/90 text-white rounded-xl font-semibold flex items-center gap-2 transition-all shadow-[0_0_25px_rgba(139,92,246,0.35)] group"
+              className="group inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90"
             >
               Xem Dự Án
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </Link>
             <Link
               to="/lien-he"
-              className="px-7 py-3.5 bg-white/5 hover:bg-white/10 text-white border border-white/10 rounded-xl font-semibold backdrop-blur-md transition-all hover:border-white/30"
+              className="inline-flex min-h-11 items-center rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10"
             >
               Liên Hệ Tôi
             </Link>
             <Link
               to="/donate"
-              className="px-7 py-3.5 bg-secondary hover:bg-secondary/90 text-white rounded-xl font-semibold transition-all shadow-[0_0_20px_rgba(0,191,255,0.3)]"
+              className="inline-flex min-h-11 items-center rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10"
             >
               Ủng Hộ Tôi
             </Link>
           </motion.div>
 
           {/* Stats Bar */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 w-full max-w-4xl glass p-6 rounded-2xl border border-white/10">
+          <div className="glass grid w-full max-w-4xl grid-cols-2 gap-2 rounded-xl p-2 md:grid-cols-4">
             <div className="p-3 text-center border-r border-white/5 last:border-r-0">
               <div className="text-2xl sm:text-3xl font-extrabold text-primary mb-1">10+</div>
               <div className="text-xs text-white/60 font-medium uppercase tracking-wider">Dự án hoàn thành</div>
@@ -244,8 +244,8 @@ const Home = () => {
         </section>
 
         {/* ==================== 2. FEATURED PROJECTS ==================== */}
-        <section className="mb-28 md:mb-36">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
+        <section className="mb-[var(--site-section-gap)]">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-5 gap-3">
             <div>
               <div className="inline-flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-widest mb-2">
                 <Sparkles className="w-4 h-4" /> Portfolio tiêu biểu
@@ -262,13 +262,13 @@ const Home = () => {
           </div>
 
           {loadingProjects ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {[1, 2].map((n) => (
                 <div key={n} className="glass rounded-2xl p-6 h-80 animate-pulse bg-white/5" />
               ))}
             </div>
           ) : featuredProjects.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {featuredProjects.map((project, idx) => (
                 <motion.div
                   key={project.id || idx}
@@ -361,8 +361,8 @@ const Home = () => {
         </section>
 
         {/* ==================== 3. KỸ NĂNG & CÔNG NGHỆ (TECH STACK) ==================== */}
-        <section className="mb-28 md:mb-36">
-          <div className="text-center max-w-2xl mx-auto mb-12">
+        <section className="mb-[var(--site-section-gap)]">
+          <div className="text-center max-w-2xl mx-auto mb-5">
             <div className="inline-flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-widest mb-2">
               <Layers className="w-4 h-4" /> Năng Lực Kỹ Thuật
             </div>
@@ -413,8 +413,8 @@ const Home = () => {
         </section>
 
         {/* ==================== 4. BLOG / BÀI VIẾT MỚI NHẤT ==================== */}
-        <section className="mb-20">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
+        <section className="mb-[var(--site-page-gap)]">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-5 gap-3">
             <div>
               <div className="inline-flex items-center gap-2 text-secondary font-bold text-xs uppercase tracking-widest mb-2">
                 <BookOpen className="w-4 h-4" /> Chia sẻ kiến thức

@@ -150,7 +150,7 @@ const BlogDetail = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="flex min-h-[38dvh] items-center justify-center">
         <div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
       </div>
     );
@@ -158,7 +158,7 @@ const BlogDetail = () => {
 
   if (!post) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center p-8 text-center">
+      <div className="flex min-h-[38dvh] flex-col items-center justify-center p-4 text-center">
         <h2 className="text-3xl font-bold mb-4">Không tìm thấy bài viết</h2>
         <p className="text-white/50 mb-8">Có vẻ như bài viết này không tồn tại hoặc đã bị xóa.</p>
         <Link to="/blog" className="px-8 py-3 bg-primary text-white rounded-xl font-bold">Quay lại Blog</Link>
@@ -167,8 +167,8 @@ const BlogDetail = () => {
   }
 
   return (
-    <div className="py-6 sm:py-10 md:py-12 max-w-7xl mx-auto px-3 sm:px-4 blog-page-shell grid gap-8 lg:grid-cols-[220px_minmax(0,1fr)_220px]">
-      <aside className="hidden lg:block"><div className="sticky top-24 space-y-3"><h2 className="text-xs font-bold uppercase text-white/50">Hướng dẫn</h2>{guideSuggestions.map(item => <Link key={item.slug} to={`/huong-dan/${item.slug}`} className="block border-l border-white/10 py-1 pl-3 text-sm text-white/60 hover:border-primary hover:text-white">{item.title}</Link>)}</div></aside>
+    <div className="site-page site-balanced site-balanced-wide blog-page-shell grid gap-4 lg:grid-cols-[minmax(8rem,1fr)_minmax(0,54rem)_minmax(8rem,1fr)] lg:gap-6">
+      <aside className="hidden lg:block"><div className="site-sticky sticky space-y-3"><h2 className="text-xs font-bold uppercase text-white/50">Hướng dẫn</h2>{guideSuggestions.map(item => <Link key={item.slug} to={`/huong-dan/${item.slug}`} className="block border-l border-white/10 py-1 pl-3 text-sm text-white/60 hover:border-primary hover:text-white">{item.title}</Link>)}</div></aside>
       <div className="min-w-0">
       <Helmet>
         <title>{post.seoTitle || pageTitle}</title>
@@ -201,7 +201,7 @@ const BlogDetail = () => {
           ))}
         </div>
 
-        <h1 className="text-[1.85rem] sm:text-4xl md:text-5xl lg:text-6xl font-extrabold mb-5 sm:mb-8 leading-tight blog-display-font">
+        <h1 className="site-title mb-3 font-extrabold blog-display-font">
           {post.title}
         </h1>
 
@@ -218,7 +218,7 @@ const BlogDetail = () => {
         </div>
       </header>
 
-      <div className="relative h-56 sm:h-[300px] md:h-[500px] rounded-3xl sm:rounded-[40px] overflow-hidden mb-10 sm:mb-16 glass border border-white/10">
+      <div className="relative mb-5 h-[clamp(10rem,38vh,24rem)] overflow-hidden rounded-xl glass sm:mb-7">
         <img
           src={post.image || 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=2670&auto=format&fit=crop'}
           alt={post.coverAlt || post.title}
@@ -268,7 +268,7 @@ const BlogDetail = () => {
       )}
       {post.relatedBlogs?.length > 0 && <section className="mt-12 border-t border-white/10 pt-6"><h2 className="mb-3 font-bold">Bài blog khác</h2>{post.relatedBlogs.map(item => <Link key={item.id} to={`/blog/${item.slug || item.id}`} className="mb-2 block text-sm text-white/60 hover:text-secondary">{item.title}</Link>)}</section>}
       </div>
-      <aside className="hidden lg:block"><div className="sticky top-24 space-y-3"><h2 className="text-xs font-bold uppercase text-white/50">Bài blog mới</h2>{(post.relatedBlogs || []).map(item => <Link key={item.id} to={`/blog/${item.slug || item.id}`} className="block border-l border-white/10 py-1 pl-3 text-sm text-white/60 hover:border-primary hover:text-white">{item.title}</Link>)}</div></aside>
+      <aside className="hidden lg:block"><div className="site-sticky sticky space-y-3"><h2 className="text-xs font-bold uppercase text-white/50">Bài blog mới</h2>{(post.relatedBlogs || []).map(item => <Link key={item.id} to={`/blog/${item.slug || item.id}`} className="block border-l border-white/10 py-1 pl-3 text-sm text-white/60 hover:border-primary hover:text-white">{item.title}</Link>)}</div></aside>
     </div>
   );
 };

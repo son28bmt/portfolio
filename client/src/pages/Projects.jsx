@@ -125,23 +125,23 @@ const Projects = () => {
   };
 
   return (
-    <div className="py-12">
-      <div className="flex flex-col md:flex-row justify-between items-center mb-12 gap-6">
-        <div className="px-4 md:px-0">
-          <h1 className="text-3xl md:text-4xl font-bold mb-3 flex items-center gap-3">
+    <div className="site-page">
+      <div className="flex flex-col md:flex-row justify-between items-center mb-[var(--site-page-gap)] gap-3">
+        <div className="w-full md:w-auto">
+          <h1 className="site-title mb-2 flex items-center gap-2.5 font-bold">
             Dự án tiêu biểu
-            <Layers className="text-secondary w-6 h-6 md:w-8 md:h-8" />
+            <Layers className="size-6 shrink-0 text-secondary" />
           </h1>
           <p className="text-white/60 text-sm md:text-base">Nơi lưu giữ những ý tưởng đã được hiện thực hóa.</p>
         </div>
 
-        <div className="flex bg-surface p-1 rounded-2xl border border-white/5 overflow-x-auto no-scrollbar max-w-[calc(100vw-2rem)] mx-4 md:mx-0">
+        <div className="flex bg-surface p-1 rounded-2xl border border-white/5 overflow-x-auto no-scrollbar max-w-full">
           <div className="flex gap-1 min-w-max">
             {categories.map((cat) => (
               <button
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
-                className={`px-5 md:px-6 py-2 rounded-xl text-xs md:text-sm font-medium transition-all whitespace-nowrap ${activeCategory === cat
+                className={`min-h-9 rounded-lg px-3 py-1.5 text-sm font-medium transition-all whitespace-nowrap ${activeCategory === cat
                     ? 'bg-primary text-white shadow-lg glow'
                     : 'text-white/40 hover:text-white'
                   }`}
@@ -161,7 +161,7 @@ const Projects = () => {
       ) : (
         <motion.div
           layout
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5 px-4 md:px-0"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 lg:gap-4"
         >
           <AnimatePresence mode="popLayout">
             {filteredProjects.map((project) => (
@@ -174,12 +174,12 @@ const Projects = () => {
                 transition={{ duration: 0.3 }}
                 className="group glass rounded-2xl overflow-hidden hover:border-primary/30 transition-colors"
               >
-                <div className="relative h-36 sm:h-40 overflow-hidden">
+                <div className="relative h-[clamp(6.5rem,17vh,9.5rem)] overflow-hidden bg-surface-2">
                   <Link to={`/du-an/${project.slug || project.id}`}>
                     <img
                       src={project.image}
                       alt={project.title}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                      className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
                     />
                   </Link>
                   <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-60 pointer-events-none" />
@@ -265,7 +265,7 @@ const Projects = () => {
                   </div>
                 </div>
 
-                <div className="p-4">
+                <div className="p-3 sm:p-4">
                   <Link to={`/du-an/${project.slug || project.id}`}>
                     <h3 className="text-base font-bold mb-2 group-hover:text-primary transition-colors line-clamp-2">{project.title}</h3>
                   </Link>
@@ -305,11 +305,11 @@ const Projects = () => {
 
       {/* Pagination Controls */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-4 mt-16 pt-8 border-t border-white/5">
+        <div className="flex items-center justify-center gap-2 mt-6 pt-4 border-t border-white/10">
           <button
             disabled={page === 1}
             onClick={() => { setPage(page - 1); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-            className="px-6 py-3 rounded-2xl bg-white/5 border border-white/10 text-sm font-bold hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+            className="px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-sm font-bold hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
           >
             ← Trước
           </button>
@@ -337,7 +337,7 @@ const Projects = () => {
           <button
             disabled={page >= totalPages}
             onClick={() => { setPage(page + 1); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-            className="px-6 py-3 rounded-2xl bg-white/5 border border-white/10 text-sm font-bold hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+            className="px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-sm font-bold hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
           >
             Sau →
           </button>

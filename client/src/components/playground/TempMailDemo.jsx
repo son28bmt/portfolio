@@ -421,7 +421,7 @@ const TempMailDemo = () => {
   }, [sidToken]);
 
   return (
-    <div className="glass relative rounded-[20px] md:rounded-[32px] p-4 sm:p-5 md:p-7 border border-white/10 min-h-[680px] h-auto lg:h-[700px] overflow-visible lg:overflow-hidden flex flex-col gap-4 md:gap-5">
+    <div className="site-card glass relative flex flex-col gap-3 rounded-xl border border-white/10 lg:min-h-[clamp(28rem,70dvh,40rem)]">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 shrink-0">
         <div>
           <h3 className="text-xl sm:text-2xl font-bold flex items-center gap-2">

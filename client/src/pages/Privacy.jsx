@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 const Privacy = () => {
   return (
     <div 
-      className="py-12 px-4 md:px-0 max-w-4xl mx-auto space-y-12"
+      className="site-page mx-auto max-w-4xl space-y-[var(--site-page-gap)]"
     >
       <Link 
         to="/" 
@@ -18,12 +18,12 @@ const Privacy = () => {
       <header className="space-y-4">
         <div className="flex items-center gap-3">
           <Lock className="text-secondary w-8 h-8" />
-          <h1 className="text-4xl md:text-5xl font-black uppercase tracking-wider">Chính sách bảo mật</h1>
+          <h1 className="site-title font-bold tracking-tight">Chính sách bảo mật</h1>
         </div>
         <p className="text-white/40 italic">Cập nhật lần cuối: {new Date().toLocaleDateString('vi-VN')}</p>
       </header>
 
-      <section className="prose prose-invert max-w-none glass p-8 md:p-12 rounded-[40px] border-white/5 space-y-10">
+      <section className="prose prose-invert max-w-none site-card glass rounded-xl border-white/5 space-y-10">
         <div className="space-y-4">
           <h2 className="text-2xl font-bold text-primary">1. Dữ liệu chúng tôi thu thập</h2>
           <p className="text-white/70 leading-relaxed">

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion'; // eslint-disable-line no-unused-vars
-import { ArrowLeft, Layers, Smartphone, ExternalLink, Download, Globe, Cpu, ChevronRight, Layout, Maximize2, X } from 'lucide-react';
+import { ArrowLeft, Layers, Smartphone, ExternalLink, Download, Globe, Cpu, ChevronRight, Maximize2, X } from 'lucide-react';
 import api from '../services/api';
 
 const parseFileNameFromUrl = (url) => {
@@ -75,7 +75,7 @@ const ProjectDetail = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#060e20]">
+      <div className="flex min-h-[38dvh] items-center justify-center">
         <motion.div 
           animate={{ scale: [1, 1.2, 1], opacity: [0.3, 1, 0.3] }}
           transition={{ duration: 1.5, repeat: Infinity }}
@@ -87,7 +87,7 @@ const ProjectDetail = () => {
 
   if (!project) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center p-8 text-center bg-[#060e20]">
+      <div className="flex min-h-[38dvh] flex-col items-center justify-center p-4 text-center">
         <h2 className="text-4xl font-black mb-6 text-white">Không tìm thấy dự án</h2>
         <Link to="/du-an" className="px-10 py-4 bg-primary text-white rounded-2xl font-black hover:scale-105 transition-transform shadow-2xl shadow-primary/20">
           QUAY LẠI DỰ ÁN
@@ -103,7 +103,7 @@ const ProjectDetail = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#060e20] text-[#dee5ff] selection:bg-primary/30 font-inter overflow-x-hidden">
+    <div className="site-page site-balanced site-balanced-wide overflow-x-clip text-[#dee5ff] selection:bg-primary/30">
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
@@ -121,26 +121,20 @@ const ProjectDetail = () => {
       />
 
       {/* Navigation */}
-      <nav className="fixed top-0 left-0 w-full z-50 px-4 sm:px-6 py-4 sm:py-5 border-b border-white/5 bg-[#060e20]/80 backdrop-blur-2xl">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
+      <nav aria-label="Điều hướng dự án" className="mb-3 border-b border-white/10 pb-2">
+        <div className="flex items-center justify-between gap-3">
           <Link
             to="/du-an"
-            className="group flex items-center gap-3 text-sm font-bold tracking-[0.2em] text-[#a3aac4] hover:text-white transition-all"
+            className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-[#a3aac4] hover:text-white"
           >
-            <div className="p-2 rounded-lg bg-white/5 group-hover:bg-primary/20 transition-colors">
-              <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-            </div>
-            <span className="uppercase text-[10px] hidden sm:inline">Quay lại dự án</span>
+            <ArrowLeft aria-hidden="true" className="size-4" />
+            Quay lại dự án
           </Link>
           
-          <div className="flex items-center gap-6">
-            <div className="hidden xs:flex items-center gap-3">
-              <span className="w-2 h-2 rounded-full bg-primary shadow-[0_0_8px_rgba(189,157,255,1)] animate-pulse" />
-              <span className="text-[10px] font-black uppercase tracking-[0.2em] opacity-60">Status: Active</span>
-            </div>
+          <div className="flex items-center gap-2">
             {project.demo && (
-              <a href={project.demo} target="_blank" rel="noreferrer" className="text-[10px] font-black text-primary hover:text-white transition-colors uppercase tracking-widest">
-                Live Preview
+              <a href={project.demo} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center text-sm font-semibold text-primary hover:text-white">
+                Xem demo
               </a>
             )}
           </div>
@@ -148,9 +142,9 @@ const ProjectDetail = () => {
       </nav>
 
       {/* Hero Section */}
-      <section className="relative pt-32 sm:pt-40 pb-16 sm:pb-24 px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-16 items-center">
+      <section className="relative pb-[var(--site-section-gap)]">
+        <div>
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12 lg:gap-8">
             
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -158,35 +152,35 @@ const ProjectDetail = () => {
               transition={{ duration: 0.8 }}
               className="lg:col-span-7"
             >
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-[10px] font-black uppercase tracking-[0.3em] mb-6 sm:mb-8 text-primary/80">
+              <div className="mb-2 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-semibold text-primary">
                 <Layers className="w-3 h-3" />
                 <span>{project.category || 'CASE STUDY'}</span>
               </div>
-              <h1 className="text-4xl sm:text-6xl md:text-8xl font-black mb-6 sm:mb-8 leading-[1.1] tracking-tighter text-glow break-words overflow-hidden">
+              <h1 className="site-hero-title mb-3 break-words font-extrabold tracking-tight">
                 {project.title}
               </h1>
-              <div className="text-base sm:text-lg md:text-xl text-[#a3aac4] leading-relaxed mb-8 sm:mb-10 max-w-2xl border-l-2 border-primary/20 pl-4 sm:pl-6 italic whitespace-pre-line">
+              <div className="mb-4 max-w-2xl whitespace-pre-line text-sm leading-relaxed text-[#a3aac4] sm:text-base">
                 {cleanDescription(project.description)}
               </div>
 
-              <div className="flex flex-wrap gap-4 sm:gap-5">
+              <div className="flex flex-wrap gap-2">
                 {project.demo && (
                   <a
                     href={project.demo}
                     target="_blank"
                     rel="noreferrer"
-                    className="w-full sm:w-auto px-8 sm:px-10 py-4 sm:py-5 bg-primary text-white rounded-2xl font-black text-xs flex items-center justify-center gap-3 hover:scale-105 active:scale-95 transition-all shadow-[0_15px_30px_-10px_rgba(124,58,237,0.4)] group"
+                    className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary/90"
                   >
                     <span>KHÁM PHÁ NGAY</span>
                     <Globe className="w-4 h-4 group-hover:rotate-12 transition-transform" />
                   </a>
                 )}
                 
-                <div className="flex gap-3 w-full sm:w-auto">
+                <div className="flex min-w-0 flex-wrap gap-2">
                   {project.apkUrl && (
                     <a 
                       href={`${import.meta.env.VITE_API_BASE_URL || 'https://api.nguyenquangson.id.vn/api'}/projects/${project.id}/download/apk`}
-                      className="flex-1 sm:flex-none p-4 sm:p-5 bg-white/5 border border-white/10 rounded-2xl text-white hover:bg-white/10 transition-all group flex justify-center"
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white hover:bg-white/10"
                       title="Download Android"
                     >
                       <Smartphone className="w-5 h-5 sm:w-6 sm:h-6 group-hover:scale-110 transition-transform" />
@@ -196,7 +190,7 @@ const ProjectDetail = () => {
                   {project.iosUrl && (
                     <a
                       href={`${import.meta.env.VITE_API_BASE_URL || 'https://api.nguyenquangson.id.vn/api'}/projects/${project.id}/download/ios`}
-                      className="flex-1 sm:flex-none p-4 sm:p-5 bg-white/5 border border-white/10 rounded-2xl text-white hover:bg-white/10 transition-all group flex justify-center gap-2 items-center"
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white hover:bg-white/10"
                       title="Download iOS"
                     >
                       <Download className="w-5 h-5 sm:w-6 sm:h-6 group-hover:scale-110 transition-transform text-secondary" />
@@ -206,7 +200,7 @@ const ProjectDetail = () => {
                   {project.fileUrl && (
                     <a
                       href={`${import.meta.env.VITE_API_BASE_URL || 'https://api.nguyenquangson.id.vn/api'}/projects/${project.id}/download/file`}
-                      className="flex-1 sm:flex-none p-3.5 sm:p-4 bg-emerald-500/10 border border-emerald-500/30 hover:border-emerald-500/60 rounded-2xl text-white hover:bg-emerald-500/20 transition-all group flex items-center gap-3 shadow-lg"
+                      className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-white hover:bg-emerald-500/20"
                       title={`Tải file ${parseFileNameFromUrl(project.fileUrl)}`}
                     >
                       <div className="px-2 py-1 bg-emerald-500/20 text-emerald-400 font-black text-[10px] sm:text-xs rounded-lg uppercase tracking-wider shrink-0">
@@ -225,48 +219,40 @@ const ProjectDetail = () => {
               </div>
             </motion.div>
 
-            <motion.div
+            {project.image && <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 1, delay: 0.3 }}
               className="lg:col-span-5 relative"
             >
-              <div 
+              <button
+                type="button"
+                aria-label="Phóng to ảnh dự án"
                 onClick={() => setSelectedImage(project.image)}
-                className={`relative cursor-zoom-in ${project.category?.toLowerCase() === 'mobile app' ? 'aspect-[9/16] max-w-[320px] mx-auto' : 'aspect-[4/3] sm:aspect-[4/5]'} rounded-[3rem] overflow-hidden shadow-2xl group border border-white/5`}
+                className="group relative grid h-[clamp(10rem,42vh,23rem)] w-full cursor-zoom-in place-items-center overflow-hidden rounded-xl border border-white/10 bg-surface"
               >
                 <img
                   src={project.image}
                   alt={project.title}
-                  className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
+                  className="h-full max-h-full w-full object-contain transition-transform group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#060e20] via-transparent to-transparent opacity-60" />
-                
-                <div className="absolute bottom-6 sm:bottom-8 left-6 sm:right-8 left-6 right-6 sm:left-8 p-6 sm:p-8 glass rounded-[2rem] sm:rounded-[2.5rem] border border-white/10 translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
-                  <div className="flex items-center gap-3 mb-2 sm:mb-3">
-                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-lg">
-                      <Layout className="w-4 h-4 sm:w-5 sm:h-5" />
-                    </div>
-                    <span className="text-[10px] font-black uppercase tracking-widest">Premium UI</span>
-                  </div>
-                  <p className="text-[10px] text-[#a3aac4] leading-relaxed line-clamp-2">Click để phóng to ảnh nền</p>
-                </div>
-              </div>
-              
-              <div className="absolute -inset-10 sm:-inset-20 bg-primary/20 rounded-full blur-[80px] sm:blur-[120px] -z-10 animate-pulse" />
-            </motion.div>
+                <span className="absolute bottom-2 right-2 rounded-md border border-white/15 bg-black/75 p-2">
+                  <Maximize2 aria-hidden="true" className="size-4" />
+                </span>
+              </button>
+            </motion.div>}
           </div>
         </div>
       </section>
 
       {/* Main Content Area */}
-      <section className="py-16 sm:py-24 px-4 sm:px-6 relative">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 sm:gap-20">
+      <section className="relative pb-[var(--site-section-gap)]">
+        <div>
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-8">
             
             {/* Sidebar */}
             <aside className="lg:col-span-3">
-              <div className="sticky top-28 sm:top-32">
+              <div className="site-sticky sticky">
                 <SectionHeader title="Stack Công Nghệ" icon={Cpu} />
                 <div className="flex flex-wrap lg:flex-col gap-2 sm:gap-3">
                   {project.tech && project.tech.length > 0 ? project.tech.map((t, i) => (
@@ -289,7 +275,7 @@ const ProjectDetail = () => {
             </aside>
 
             {/* Gallery */}
-            <main className="lg:col-span-9 space-y-24 sm:space-y-32">
+            <div className="space-y-[var(--site-section-gap)] lg:col-span-9">
               
               <motion.div
                 initial={{ opacity: 0, y: 40 }}
@@ -358,7 +344,7 @@ const ProjectDetail = () => {
                   )}
                 </div>
               </motion.div>
-            </main>
+            </div>
           </div>
         </div>
       </section>

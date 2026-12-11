@@ -6,10 +6,10 @@ const Footer = () => {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-surface pt-16 pb-8 border-t border-white/5">
-      <div className="container mx-auto px-4 md:px-6">
+    <footer className="border-t border-white/5 bg-surface pb-4 pt-6 sm:pt-8">
+      <div className="site-frame">
         {/* Main Footer Content */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8 mb-16">
+        <div className="mb-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           
           {/* Column 1: Brand */}
           <div className="space-y-6">
@@ -102,7 +102,7 @@ const Footer = () => {
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6">
+        <div className="flex flex-col items-start justify-between gap-3 border-t border-white/5 pt-4 md:flex-row md:items-center">
           <p className="text-[11px] font-bold text-white/20 uppercase tracking-widest">
             © {currentYear} Nguyễn Quang Sơn. Vibe with AI. All rights reserved.
           </p>

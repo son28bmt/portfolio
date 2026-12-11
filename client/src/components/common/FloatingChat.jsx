@@ -329,14 +329,14 @@ const FloatingChat = () => {
   };
 
   return (
-    <div className="fixed bottom-4 right-4 md:bottom-8 md:right-8 z-[9999] flex flex-col items-end gap-3 pointer-events-none">
+    <div className="site-chat pointer-events-none fixed z-[9999] flex flex-col items-end gap-2">
       <AnimatePresence>
         {isOpen && (
           <motion.div
             initial={{ opacity: 0, y: 40, scale: 0.9, filter: 'blur(10px)' }}
             animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
             exit={{ opacity: 0, y: 40, scale: 0.9, filter: 'blur(10px)' }}
-            className="w-[calc(100vw-32px)] md:w-[350px] max-h-[80vh] h-[520px] glass rounded-[32px] border border-white/10 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.6)] overflow-hidden flex flex-col pointer-events-auto mb-4"
+            className="site-chat-panel glass pointer-events-auto flex h-[480px] w-[min(22rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-white/10 shadow-xl"
           >
             {/* Optimized Header */}
             <div className="p-3 border-b border-white/5 bg-white/[0.02] flex items-center gap-3 shrink-0">
@@ -485,17 +485,19 @@ const FloatingChat = () => {
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         onClick={() => setIsOpen(!isOpen)}
-        className="pointer-events-auto w-14 h-14 md:w-16 md:h-16 rounded-[22px] bg-primary flex items-center justify-center text-white shadow-2xl relative group overflow-hidden border border-white/10"
+        aria-label={isOpen ? 'Đóng khung hỗ trợ' : 'Mở khung hỗ trợ'}
+        aria-expanded={isOpen}
+        className="group pointer-events-auto relative flex size-[var(--site-chat-size)] items-center justify-center rounded-xl border border-white/10 bg-primary text-white shadow-lg"
       >
         <AnimatePresence mode="wait">
           {isOpen ? (
             <motion.div key="close" initial={{ opacity: 0, scale: 0.5 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.5 }}>
             
-              <X className="w-7 h-7 md:w-9 md:h-9 " />
+              <X className="size-5" />
             </motion.div>
           ) : (
             <motion.div key="open" initial={{ opacity: 0, scale: 0.5 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.5 }}>
-              <MessageSquare className="w-7 h-7 md:w-9 md:h-9" />
+              <MessageSquare className="size-5" />
               {unreadCount > 0 && (
                 <span className="absolute -top-2 -right-2 min-w-6 h-6 px-1 bg-secondary text-white text-[11px] font-black rounded-full border-2 border-primary flex items-center justify-center">
                   {unreadCount > 99 ? '99+' : unreadCount}

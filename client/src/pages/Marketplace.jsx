@@ -703,7 +703,7 @@ const Marketplace = ({
   }
 
   return (
-    <div className="mx-auto max-w-[1560px] space-y-8 px-4 py-10 sm:px-6 xl:px-8">
+    <div className="site-page mx-auto max-w-[90rem] space-y-4 sm:space-y-5">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div>
           <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-400/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.22em] text-cyan-100/80">
@@ -713,11 +713,11 @@ const Marketplace = ({
             <span className="text-white/35">/</span>
             <span>{breadcrumbLabel}</span>
           </div>
-          <h1 className="flex items-center gap-3 text-3xl font-black md:text-5xl">
+          <h1 className="site-title mt-2 flex items-center gap-2.5 font-bold">
             {pageTitle}
-            <ShoppingBag className="h-8 w-8 text-primary" />
+            <ShoppingBag className="size-6 shrink-0 text-primary" />
           </h1>
-          <p className="mt-2 max-w-3xl text-white/60">
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-white/65">
             {pageDescription}
           </p>
         </div>
@@ -760,8 +760,8 @@ const Marketplace = ({
         </div>
       )}
 
-      <div className="flex flex-col gap-8 xl:flex-row xl:items-start">
-        <div className="min-w-0 flex-1 glass space-y-5 rounded-[28px] p-5 md:p-6">
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-start">
+        <div className="site-card glass min-w-0 flex-1 space-y-4 rounded-xl">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-bold">Danh sách sản phẩm</h2>
             <p className="text-xs text-white/50">
@@ -776,7 +776,7 @@ const Marketplace = ({
               Hiện chưa có sản phẩm nào đang mở bán.
             </div>
           ) : (
-            <div className="grid gap-5 xl:grid-cols-[220px_minmax(0,1fr)]">
+            <div className="grid gap-3 xl:grid-cols-[minmax(10rem,0.5fr)_minmax(0,1.5fr)]">
               <aside className="rounded-[28px] border border-cyan-500/15 bg-[linear-gradient(180deg,rgba(7,25,44,0.96),rgba(8,15,29,0.96))] p-4 shadow-[0_0_32px_rgba(34,211,238,0.08)]">
                 <div className="mb-4 flex items-center justify-between">
                   <div>
@@ -790,7 +790,7 @@ const Marketplace = ({
                   </div>
                 </div>
 
-                <div className="flex max-h-[680px] flex-col gap-2 overflow-y-auto pr-1">
+                <div className="flex max-h-[min(34rem,60dvh)] flex-col gap-2 overflow-y-auto pr-1">
                   {platformGroups.map((platform) => {
                     const isActive = activePlatform?.key === platform.key;
 
@@ -905,7 +905,7 @@ const Marketplace = ({
                           type="button"
                           onClick={() => handleSelectProduct(product.id)}
                           whileHover={{ y: available ? -4 : 0 }}
-                          className={`group flex min-h-[252px] flex-col rounded-[26px] border p-4 text-left transition-all ${
+                          className={`group flex min-h-[11.5rem] flex-col rounded-[26px] border p-4 text-left transition-all ${
                             active
                               ? 'border-cyan-400/40 bg-[linear-gradient(180deg,rgba(8,28,48,0.96),rgba(10,18,34,0.98))] shadow-[0_0_36px_rgba(34,211,238,0.12)]'
                               : 'border-white/10 bg-[linear-gradient(180deg,rgba(10,18,34,0.92),rgba(7,12,24,0.96))] hover:border-cyan-400/20 hover:bg-[linear-gradient(180deg,rgba(8,24,43,0.94),rgba(8,16,31,0.98))]'
@@ -969,10 +969,10 @@ const Marketplace = ({
           )}
         </div>
 
-        <div className="space-y-6 xl:sticky xl:top-24 xl:w-[380px] xl:shrink-0">
+        <div className="site-sticky space-y-4 xl:sticky xl:w-[21rem] xl:shrink-0">
           <div
             ref={paymentSectionRef}
-            className="glass space-y-5 rounded-[28px] border border-cyan-500/15 bg-[linear-gradient(180deg,rgba(8,16,32,0.96),rgba(5,10,20,0.98))] p-5 shadow-[0_0_36px_rgba(34,211,238,0.08)] md:p-6"
+            className="glass space-y-5 rounded-[28px] border border-cyan-500/15 bg-[linear-gradient(180deg,rgba(8,16,32,0.96),rgba(5,10,20,0.98))] site-card shadow-[0_0_36px_rgba(34,211,238,0.08)]"
           >
             <div className="flex items-start justify-between gap-4">
               <div>

@@ -53,27 +53,27 @@ const Contact = () => {
   ];
 
   return (
-    <div className="py-12 max-w-6xl mx-auto">
+    <div className="site-page site-balanced">
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        className="text-center mb-12 md:mb-16 px-4"
+        className="text-center mb-[var(--site-page-gap)] px-4"
       >
-        <h1 className="text-3xl md:text-5xl font-bold mb-4">Kết nối với tôi</h1>
+        <h1 className="site-title mb-2 font-bold">Kết nối với tôi</h1>
         <p className="text-white/50 text-base md:text-lg max-w-2xl mx-auto">
           Bạn có ý tưởng hay, một dự án thú vị hoặc chỉ muốn nói lời chào? Đừng ngần ngại liên hệ nhé! 😄
         </p>
       </motion.div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12 px-4 md:px-0">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         {/* Contact Info & Socials */}
         <motion.div 
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           className="space-y-8"
         >
-          <div className="glass p-6 md:p-8 rounded-3xl space-y-8">
+          <div className="site-card glass rounded-xl space-y-8">
             <h3 className="text-xl md:text-2xl font-bold flex items-center gap-3">
               Thông tin liên hệ
               <MessageSquare className="text-primary w-5 h-5 md:w-6 md:h-6" />
@@ -128,7 +128,7 @@ const Contact = () => {
            initial={{ opacity: 0, x: 20 }}
            animate={{ opacity: 1, x: 0 }}
         >
-          <div className="glass p-6 md:p-8 rounded-3xl">
+          <div className="site-card glass rounded-xl">
             {submitted ? (
               <motion.div 
                 initial={{ opacity: 0, scale: 0.9 }}

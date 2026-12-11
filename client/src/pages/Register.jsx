@@ -61,17 +61,17 @@ const Register = () => {
   };
 
   return (
-    <div className="mx-auto max-w-2xl py-12 md:py-20">
+    <div className="site-page mx-auto max-w-xl">
       <div className="glass overflow-hidden rounded-[32px] border border-white/10 shadow-2xl">
         <div className="bg-gradient-to-r from-secondary/20 to-primary/20 px-6 py-8 md:px-10">
           <p className="text-xs uppercase tracking-[0.3em] text-white/50">Member Benefits</p>
-          <h1 className="mt-3 text-3xl font-black md:text-4xl">Tạo tài khoản ưu đãi</h1>
+          <h1 className="site-title mt-2 font-bold">Tạo tài khoản ưu đãi</h1>
           <p className="mt-3 max-w-xl text-sm text-white/65 md:text-base">
             Tài khoản giúp bạn nạp quỹ, mua bằng số dư, xem lịch sử giao dịch và nhận ưu đãi về sau.
           </p>
         </div>
 
-        <div className="space-y-5 px-6 py-8 md:px-10 md:py-10">
+        <div className="space-y-5 site-card">
           {error && (
             <div className="rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300">
               {error}
