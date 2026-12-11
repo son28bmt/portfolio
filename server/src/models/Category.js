@@ -18,6 +18,12 @@ const Category = sequelize.define('Category', {
     defaultValue: 'service',
     field: 'store_section',
   },
+  storefrontSlug: {
+    type: DataTypes.STRING(100),
+    allowNull: true,
+    unique: true,
+    field: 'storefront_slug',
+  },
   createdAt: {
     type: DataTypes.DATE,
     allowNull: false,

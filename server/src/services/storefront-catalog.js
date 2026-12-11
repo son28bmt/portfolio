@@ -18,6 +18,10 @@ const slugify = (value) => normalize(value).replace(/[^a-z0-9]+/g, '-').replace(
 const clean = (value, max) => String(value || '').trim().slice(0, max);
 const safeImage = (value) => /^https:\/\//i.test(value || '') ? clean(value, 1000) : '';
 const formatVnd = (value) => `${Number(value || 0).toLocaleString('vi-VN')} ₫`;
+const storefrontCategoryPrefix = 'danh-muc/';
+const storefrontCategory = (category) => category?.storefrontSlug
+  ? { key: `${storefrontCategoryPrefix}${category.storefrontSlug}`, label: category.name }
+  : null;
 
 function storefrontFields(value = {}) {
   return {
@@ -59,7 +63,7 @@ function socialIntent(name) {
   return { key: `${action}-${subject}`, label: `${label} ${subjectLabel}` };
 }
 
-function classify(product, config, fields, category) {
+function classify(product, config, fields, category, groupPrefix) {
   const candidates = [config.serviceName, product.name, config.categoryName, product.category?.name];
   const match = candidates.map(normalize).map(text => brands.find(([, , pattern]) => pattern.test(text))).find(Boolean);
   const fallback = category === 'social' ? 'Khác' : product.category?.name || 'Khác';
@@ -67,16 +71,16 @@ function classify(product, config, fields, category) {
   const facet = fields.facet || (['social', 'cards', 'topup'].includes(category) ? brand : product.category?.name) || 'Khác';
   const appearance = { brand, facet, tone: match?.[1] || (category === 'accounts' ? 'teal' : 'indigo') };
 
-  if (fields.groupKey) return { ...appearance, slug: `${category}-${fields.groupKey}`, name: fields.displayName || product.name };
+  if (fields.groupKey) return { ...appearance, slug: `${groupPrefix}${category}-${fields.groupKey}`, name: fields.displayName || product.name };
   if ((category === 'cards' || category === 'topup') && config.serviceCode) {
     const service = slugify(config.productSlug || config.serviceCode) || `p${product.id}`;
     const serviceName = config.serviceName || product.category?.name || brand;
     const prefix = category === 'cards' ? 'Thẻ' : 'Nạp';
     const label = /^(the|nap)\s/.test(normalize(serviceName)) ? serviceName : `${prefix} ${serviceName}`;
-    return { ...appearance, slug: `${normalize(prefix)}-${service.replace(/^(the|nap)-/, '')}`, name: fields.displayName || label };
+    return { ...appearance, slug: `${groupPrefix}${normalize(prefix)}-${service.replace(/^(the|nap)-/, '')}`, name: fields.displayName || label };
   }
   const intent = category === 'social' && match && (socialIntent(product.name) || socialIntent(`${product.name} ${config.categoryName || product.category?.name || ''}`));
-  if (intent) return { ...appearance, slug: `${intent.key}-${slugify(brand)}`, name: fields.displayName || `${intent.label} ${brand}` };
+  if (intent) return { ...appearance, slug: `${groupPrefix}${intent.key}-${slugify(brand)}`, name: fields.displayName || `${intent.label} ${brand}` };
   return { ...appearance, slug: `${slugify(fields.displayName || product.name) || 'san-pham'}-p${product.id}`, name: fields.displayName || product.name };
 }
 
@@ -117,10 +121,12 @@ function buildStorefrontCatalog(products, sections, resolveSection) {
     const section = resolveSection(product);
     const category = sectionCategories[section];
     const enabled = sections[section]?.enabled !== false;
-    const identity = classify(product, config, fields, category);
+    const publishedCategory = storefrontCategory(product.category);
+    const groupPrefix = publishedCategory ? `dm-${product.category.id}-` : '';
+    const identity = classify(product, config, fields, category, groupPrefix);
     const key = identity.slug;
     const group = groups.get(key) || {
-      ...identity, ...fields, category, section, enabled,
+      ...identity, ...fields, category, section, enabled, storefrontCategory: publishedCategory,
       image: fields.image || safeImage(config.imageUrl), options: [], search: [],
     };
     if (fields.displayName && !group.displayName) group.name = fields.displayName;
@@ -158,11 +164,20 @@ function storefrontSummary({ options, search, displayName, groupKey, hasCustomIm
   return group;
 }
 
-function paginateCatalog(groups, sections, query) {
-  const category = Object.hasOwn(categorySections, query.category) ? query.category : '';
+function paginateCatalog(groups, sections, query, publishedCategories = []) {
+  const category = typeof query.category === 'string' ? query.category : '';
+  const categoryList = publishedCategories.map(storefrontCategory).filter(Boolean);
+  const isPublishedCategory = category.startsWith(storefrontCategoryPrefix);
+  if (isPublishedCategory && !categoryList.some(item => item.key === category)) {
+    throw Object.assign(new Error('Không tìm thấy danh mục.'), { status: 404 });
+  }
   const facet = clean(query.facet, 100);
   const terms = normalize(clean(query.q, 120)).split(/\s+/).filter(Boolean);
-  const visible = groups.filter(group => (group.category !== 'topup' || group.enabled) && (!category || group.category === category));
+  const visible = groups.filter(group => {
+    if (group.category === 'topup' && !group.enabled) return false;
+    if (isPublishedCategory) return group.storefrontCategory?.key === category;
+    return !Object.hasOwn(categorySections, category) || (group.category === category && !group.storefrontCategory);
+  });
   const facets = [...new Set(visible.map(group => group.facet))].sort((a, b) => a.localeCompare(b, 'vi'));
   const rank = group => terms.filter(term => normalize(group.name).includes(term)).length;
   const matches = visible.filter(group => (!facet || group.facet === facet) && terms.every(term => group.search.includes(term)))
@@ -171,7 +186,8 @@ function paginateCatalog(groups, sections, query) {
   const totalPages = Math.max(1, Math.ceil(matches.length / size));
   const inputPage = Number(query.page || 1);
   const page = Number.isSafeInteger(inputPage) && inputPage > 0 ? Math.min(inputPage, totalPages) : 1;
-  return { items: matches.slice((page - 1) * size, page * size).map(storefrontSummary), page, totalPages, total: matches.length, facets, sections, hasTopup: groups.some(group => group.category === 'topup' && group.enabled) };
+  const hasTopup = groups.some(group => group.category === 'topup' && group.enabled && !group.storefrontCategory);
+  return { items: matches.slice((page - 1) * size, page * size).map(storefrontSummary), page, totalPages, total: matches.length, facets, sections, categories: categoryList, hasTopup };
 }
 
-module.exports = { buildStorefrontCatalog, paginateCatalog, storefrontFields, storefrontSummary };
+module.exports = { buildStorefrontCatalog, paginateCatalog, slugify, storefrontCategory, storefrontFields, storefrontSummary };

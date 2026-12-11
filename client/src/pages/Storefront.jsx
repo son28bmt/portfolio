@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import api from '../services/api';
 import StorefrontCheckout, { OrderSummary } from './StorefrontCheckout';
-import { catalogPath, money, productMetadata, productPath, safeJsonLd, siteUrl, storeCategories, storeDescription, storePath, toneNote, units } from './storefrontConfig.js';
+import { catalogPath, categoryMetadata, money, productMetadata, productPath, safeJsonLd, siteUrl, storeCategories, storeDescription, storefrontCategoryPrefix, storePath, toneNote, units } from './storefrontConfig.js';
 import './Storefront.css';
 
 const categoryIcons = { all: LayoutGrid, social: Zap, cards: CreditCard, accounts: KeyRound, topup: Smartphone };
@@ -65,7 +65,7 @@ function ProductArt({ product }) {
 function RequestState({ loading, error, reload, emptyText }) {
   if (loading) return <p className="storefront-empty storefront-status" role="status"><LoaderCircle size={17} className="animate-spin" /> Đang tải…</p>;
   if (error) return <div className="storefront-empty storefront-status" role="alert">
-    <span>{error.response?.status === 404 ? 'Không tìm thấy sản phẩm.' : 'Chưa tải được dữ liệu cửa hàng.'}</span>
+    <span>{error.response?.status === 404 ? error.response.data?.message || 'Không tìm thấy sản phẩm.' : 'Chưa tải được dữ liệu cửa hàng.'}</span>
     {error.response?.status !== 404 && <button className="storefront-button" onClick={reload}>Thử lại</button>}
   </div>;
   return <p className="storefront-empty">{emptyText}</p>;
@@ -88,10 +88,11 @@ function CatalogPagination({ category, page, totalPages, search }) {
   </nav>;
 }
 
-function Catalog({ category = 'all' }) {
+function Catalog({ category: defaultCategory = 'all' }) {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
-  const { pageNumber } = useParams();
+  const { pageNumber, categorySlug } = useParams();
+  const category = categorySlug === undefined ? defaultCategory : `${storefrontCategoryPrefix}${categorySlug}`;
   const page = Number(pageNumber) || 1;
   const facet = params.get('nhom') || '';
   const query = params.get('q') || '';
@@ -99,7 +100,8 @@ function Catalog({ category = 'all' }) {
   const request = useStoreRequest(`/catalog?${apiParams}`, query ? 200 : 0);
   const result = request.data;
   const lastResult = result || request.previous;
-  const metadata = storeCategories[category];
+  const publishedCategories = lastResult?.categories || [];
+  const metadata = categoryMetadata(category, publishedCategories);
   const sections = lastResult?.sections;
   const hasTopup = lastResult?.hasTopup;
   const sectionKey = { social: 'service', cards: 'card', accounts: 'custom', topup: 'topup' }[category];
@@ -130,7 +132,8 @@ function Catalog({ category = 'all' }) {
   return (
     <>
       <StoreMeta title={title} description={metadata?.description || storeDescription}
-        canonical={`${siteUrl}${catalogPath(category, currentPage)}`} noindex={Boolean(query || facet || section?.enabled === false)} />
+        canonical={`${siteUrl}${catalogPath(category, currentPage)}`}
+        noindex={Boolean(query || facet || request.error || section?.enabled === false || (categorySlug && result && !result.items.some(product => product.enabled)))} />
       <header className="storefront-hero">
         <h1>{metadata?.label || 'Cửa hàng số'}</h1>
         <div className="storefront-search" role="search">
@@ -150,6 +153,9 @@ function Catalog({ category = 'all' }) {
               <Icon size={15} aria-hidden="true" />{storeCategories[key]?.label || 'Tất cả'}
             </Link>;
           })}
+          {publishedCategories.map(({ key, label }) => (
+            <Link to={categoryLink(key)} aria-current={key === category ? 'page' : undefined} key={key}>{label}</Link>
+          ))}
         </nav>
 
         {metadata && section?.enabled !== false && (lastResult?.facets?.length > 0 || facet) && (
@@ -175,7 +181,7 @@ function Catalog({ category = 'all' }) {
               <article className="storefront-card" key={product.slug}>
                 <ProductArt product={product} />
                 <div className="storefront-card-content">
-                  {category === 'all' && <span className="storefront-card-category">{storeCategories[product.category].label}</span>}
+                  {category === 'all' && <span className="storefront-card-category">{product.storefrontCategory?.label || storeCategories[product.category].label}</span>}
                   <h3 title={product.name}>{product.name}</h3>
                   <p className="storefront-price">{product.price ? <>
                     {product.priceFrom && <small>Từ </small>}{money(product.price)}<small>{units[product.pricingModel]}</small>
@@ -208,10 +214,11 @@ function ProductDetails() {
     <RequestState {...request} />
   </>;
 
-  const category = storeCategories[product.category];
+  const label = product.storefrontCategory?.label || storeCategories[product.category].label;
+  const category = product.storefrontCategory?.key || product.category;
   return <>
     <StoreMeta {...productMetadata(product)} />
-    <Link to={state?.catalog || catalogPath(product.category)} className="storefront-back"><ArrowLeft size={17} /> {state?.catalog ? 'Về danh sách' : category.label}</Link>
+    <Link to={state?.catalog || catalogPath(category)} className="storefront-back"><ArrowLeft size={17} /> {state?.catalog ? 'Về danh sách' : label}</Link>
     <StorefrontCheckout product={product} art={<ProductArt product={product} />} reload={request.reload} />
   </>;
 }

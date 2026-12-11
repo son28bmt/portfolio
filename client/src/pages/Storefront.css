@@ -94,6 +94,8 @@
 .storefront-categories a {
   display: inline-flex;
   align-items: center;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   gap: 7px;
   min-height: 36px;
   padding-inline: 10px;

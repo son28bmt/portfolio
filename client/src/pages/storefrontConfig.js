@@ -1,5 +1,6 @@
 export const storePath = '/cua-hang';
 export const siteUrl = 'https://nguyenquangson.id.vn';
+export const storefrontCategoryPrefix = 'danh-muc/';
 
 export const storeCategories = {
   social: { path: 'dich-vu', label: 'Dịch vụ social', facet: 'Nền tảng', action: 'Xem gói', description: 'Xem các gói dịch vụ theo nền tảng, so sánh đơn giá, số lượng tối thiểu và yêu cầu của từng gói.' },
@@ -13,8 +14,17 @@ export const money = (amount) => `${Number(amount || 0).toLocaleString('vi-VN')}
 export const units = { per_1000: ' / 1.000 lượt', per_unit: ' / lượt' };
 
 export function catalogPath(category, page = 1) {
-  const suffix = storeCategories[category] ? `/${storeCategories[category].path}` : '';
+  const path = category?.startsWith(storefrontCategoryPrefix)
+    ? `${storefrontCategoryPrefix}${encodeURIComponent(category.slice(storefrontCategoryPrefix.length))}`
+    : storeCategories[category]?.path;
+  const suffix = path ? `/${path}` : '';
   return `${storePath}${suffix}${page > 1 ? `/trang/${page}` : ''}`;
+}
+
+export function categoryMetadata(key, categories = []) {
+  if (!key?.startsWith(storefrontCategoryPrefix)) return storeCategories[key];
+  const category = categories.find(category => category.key === key);
+  return category && { label: category.label, facet: 'Nhóm sản phẩm', description: `Xem sản phẩm, giá và thông tin mua hàng trong danh mục ${category.label}.` };
 }
 
 export const productPath = (slug) => `${storePath}/san-pham/${encodeURIComponent(slug)}`;

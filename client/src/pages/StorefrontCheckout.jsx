@@ -201,7 +201,7 @@ export default function StorefrontCheckout({ product, art, reload }) {
     <header className="storefront-detail-summary">
       {product.image ? <img className="storefront-product-image" src={product.image} alt={product.name} /> : art}
       <div>
-        <p className="storefront-label">{category.label}</p>
+        <p className="storefront-label">{product.storefrontCategory?.label || category.label}</p>
         <h1>{product.name}</h1>
         <p>{toneNote(product)}</p>
         {product.terms && <dl><dt>Điều kiện sử dụng</dt><dd className="storefront-prose">{product.terms}</dd></dl>}

@@ -4,6 +4,7 @@ const { Admin, Product, StockItem, Category, Order } = require('../models');
 const { getJwtSecret } = require('../utils/jwt.util');
 const {
   listPublicProducts,
+  listPublishedStorefrontCategories,
   createOrderIntent,
   processSepayWebhook,
   getAdminProducts,
@@ -29,7 +30,7 @@ const {
   resolveSectionKeyForProduct,
   saveMarketplaceSectionStatus,
 } = require('../services/marketplace-section-status.service');
-const { buildStorefrontCatalog, paginateCatalog, storefrontFields, storefrontSummary } = require('../services/storefront-catalog');
+const { buildStorefrontCatalog, paginateCatalog, slugify, storefrontFields, storefrontSummary } = require('../services/storefront-catalog');
 const { listSmmServices, getSmmBalance } = require('../services/smm-panel.service');
 const { listCardProducts, listTopupProducts, getCardBalance } = require('../services/card-partner.service');
 const { addClient } = require('../services/sse.service');
@@ -71,9 +72,11 @@ const publicGetProducts = async (req, res) => {
 
 const publicGetCatalog = async (req, res) => {
   try {
-    const [products, sections] = await Promise.all([listPublicProducts(), getMarketplaceSectionStatus()]);
+    const [products, sections, categories] = await Promise.all([
+      listPublicProducts(), getMarketplaceSectionStatus(), listPublishedStorefrontCategories(),
+    ]);
     const groups = buildStorefrontCatalog(products, sections, resolveSectionKeyForProduct);
-    return res.json(paginateCatalog(groups, sections, req.query));
+    return res.json(paginateCatalog(groups, sections, req.query, categories));
   } catch (error) {
     return handleError(res, error);
   }
@@ -602,19 +605,33 @@ const adminGetCategories = async (req, res) => {
   }
 };
 
+const categoryDetails = (body, category) => {
+  const name = String(body?.name || '').trim();
+  if (!name || name.length > 255) {
+    throw Object.assign(new Error('Tên danh mục phải có từ 1 đến 255 ký tự.'), { status: 400 });
+  }
+  const storeSection = normalizeStoreSection(body?.storeSection ?? category?.storeSection);
+  const publish = body?.publishToStorefront ?? Boolean(category?.storefrontSlug);
+  if (typeof publish !== 'boolean') {
+    throw Object.assign(new Error('Trạng thái hiển thị không hợp lệ.'), { status: 400 });
+  }
+  const storefrontSlug = publish ? category?.storefrontSlug || slugify(name) : null;
+  if (publish && !storefrontSlug) {
+    throw Object.assign(new Error('Tên danh mục hiển thị cần có chữ cái hoặc chữ số để tạo đường dẫn.'), { status: 400 });
+  }
+  return { name, storeSection, storefrontSlug };
+};
+
+const handleCategoryError = (res, error) => error.name === 'SequelizeUniqueConstraintError'
+  ? res.status(409).json({ message: 'Tên hoặc đường dẫn danh mục đã tồn tại.' })
+  : handleError(res, error);
+
 const adminCreateCategory = async (req, res) => {
   try {
-    const name = String(req.body?.name || '').trim();
-    if (!name) return res.status(400).json({ message: 'Tên danh mục không được để trống.' });
-    const storeSection = normalizeStoreSection(req.body?.storeSection);
-
-    const existed = await Category.findOne({ where: { name } });
-    if (existed) return res.status(409).json({ message: 'Danh mục đã tồn tại.' });
-
-    const category = await Category.create({ name, storeSection });
+    const category = await Category.create(categoryDetails(req.body));
     return res.status(201).json(category);
   } catch (error) {
-    return handleError(res, error);
+    return handleCategoryError(res, error);
   }
 };
 
@@ -625,16 +642,10 @@ const adminUpdateCategory = async (req, res) => {
     const category = await Category.findByPk(id);
     if (!category) return res.status(404).json({ message: 'Không tìm thấy danh mục.' });
 
-    const name = String(req.body?.name || '').trim();
-    if (!name) return res.status(400).json({ message: 'Tên danh mục không được để trống.' });
-    const storeSection = normalizeStoreSection(req.body?.storeSection ?? category.storeSection);
-
-    category.name = name;
-    category.storeSection = storeSection;
-    await category.save();
+    await category.update(categoryDetails(req.body, category));
     return res.json(category);
   } catch (error) {
-    return handleError(res, error);
+    return handleCategoryError(res, error);
   }
 };
 

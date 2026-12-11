@@ -169,7 +169,7 @@ const normalizeOrderRecord = (order) => {
 const listPublicProducts = async () => {
   await ensureMarketplaceSchema();
   const rows = await Product.findAll({
-    include: [{ model: Category, as: 'category', attributes: ['id', 'name'] }],
+    include: [{ model: Category, as: 'category', attributes: ['id', 'name', 'storefrontSlug'] }],
     attributes: [
       'id',
       'name',
@@ -184,6 +184,16 @@ const listPublicProducts = async () => {
     order: [['id', 'DESC']],
   });
   return rows.map(normalizeProductRecord);
+};
+
+const listPublishedStorefrontCategories = async () => {
+  await ensureMarketplaceSchema();
+  return Category.findAll({
+    where: { storefrontSlug: { [Op.ne]: null } },
+    attributes: ['id', 'name', 'storefrontSlug'],
+    order: [['name', 'ASC']],
+    raw: true,
+  });
 };
 
 const createOrderIntent = async ({ email, productId, orderInput = {}, bankKey = '', expectedAmount }) => {
@@ -731,6 +741,7 @@ const processPayment = async (paymentRef, amount) => {
 
 module.exports = {
   listPublicProducts,
+  listPublishedStorefrontCategories,
   createOrderIntent,
   processSepayWebhook,
   getAdminProducts,

@@ -5,7 +5,7 @@ import api from '../../../services/api';
 const sectionOptions = [
   { value: 'topup', label: 'Topup' },
   { value: 'service', label: 'Dịch vụ số' },
-  { value: 'custom', label: 'Tài khoản' },
+  { value: 'custom', label: 'Sản phẩm tự quản lý' },
   { value: 'card', label: 'Card và mã số' },
 ];
 
@@ -14,7 +14,7 @@ const sectionLabels = Object.fromEntries(sectionOptions.map((item) => [item.valu
 const sectionDescriptions = {
   topup: 'Danh muc danh cho san pham nap tien/topup truc tiep.',
   service: 'Danh mục dùng cho khu dịch vụ số và các sản phẩm lấy từ supplier / panel.',
-  custom: 'Danh mục dùng cho những sản phẩm account và tự quản lý trong kho.',
+  custom: 'Danh mục dành cho sản phẩm lấy từ kho do bạn quản lý.',
   card: 'Danh mục dành cho card, mã số, key và các sản phẩm giao ngay.',
 };
 
@@ -34,8 +34,11 @@ const defaultOpenSections = {
 
 const TabCategories = ({ setError, setNotice, refreshKey }) => {
   const [categories, setCategories] = useState([]);
+  const [editing, setEditing] = useState(null);
   const [categoryName, setCategoryName] = useState('');
-  const [storeSection, setStoreSection] = useState('service');
+  const [storeSection, setStoreSection] = useState('custom');
+  const [publishToStorefront, setPublishToStorefront] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [openSections, setOpenSections] = useState(defaultOpenSections);
 
   const fetchCategories = async () => {
@@ -69,57 +72,45 @@ const TabCategories = ({ setError, setNotice, refreshKey }) => {
     }));
   };
 
-  const createCategory = async (event) => {
+  const resetForm = () => {
+    setEditing(null);
+    setCategoryName('');
+    setStoreSection('custom');
+    setPublishToStorefront(true);
+  };
+
+  const saveCategory = async (event) => {
     event.preventDefault();
     setError('');
     setNotice('');
+    setSaving(true);
 
     try {
-      await api.post('/admin/categories', {
-        name: categoryName.trim(),
-        storeSection,
-      });
-
-      setCategoryName('');
-      setStoreSection('service');
-      setNotice('Đã tạo danh mục mới.');
+      const payload = { name: categoryName.trim(), storeSection, publishToStorefront };
+      if (editing) await api.put(`/admin/categories/${editing}`, payload);
+      else await api.post('/admin/categories', payload);
+      setNotice(editing ? 'Đã cập nhật danh mục.' : 'Đã tạo danh mục mới.');
       setOpenSections((prev) => ({
         ...prev,
         [storeSection]: true,
       }));
+      resetForm();
       await fetchCategories();
     } catch (err) {
-      setError(err?.response?.data?.message || 'Không thể tạo danh mục.');
+      setError(err?.response?.data?.message || 'Không thể lưu danh mục.');
+    } finally {
+      setSaving(false);
     }
   };
 
-  const updateCategory = async (item) => {
-    const nextName = window.prompt('Nhập tên danh mục mới', item.name);
-    if (!nextName) return;
-
-    const nextSection =
-      window.prompt(
-        'Danh mục này thuộc khu nào? Nhập: service / custom / card',
-        item.storeSection || 'service',
-      ) || item.storeSection;
-
+  const editCategory = (item) => {
     setError('');
     setNotice('');
-
-    try {
-      await api.put(`/admin/categories/${item.id}`, {
-        name: nextName.trim(),
-        storeSection: nextSection.trim().toLowerCase(),
-      });
-      setNotice('Đã cập nhật danh mục.');
-      setOpenSections((prev) => ({
-        ...prev,
-        [nextSection.trim().toLowerCase()]: true,
-      }));
-      await fetchCategories();
-    } catch (err) {
-      setError(err?.response?.data?.message || 'Không thể cập nhật danh mục.');
-    }
+    setEditing(item.id);
+    setCategoryName(item.name);
+    setStoreSection(item.storeSection || 'service');
+    setPublishToStorefront(Boolean(item.storefrontSlug));
+    document.getElementById('marketplace-category-name')?.focus();
   };
 
   const deleteCategory = async (item) => {
@@ -130,6 +121,7 @@ const TabCategories = ({ setError, setNotice, refreshKey }) => {
 
     try {
       await api.delete(`/admin/categories/${item.id}`);
+      if (editing === item.id) resetForm();
       setNotice('Đã xóa danh mục.');
       await fetchCategories();
     } catch (err) {
@@ -142,21 +134,24 @@ const TabCategories = ({ setError, setNotice, refreshKey }) => {
       <div>
         <h2 className="text-xl font-bold">Danh mục sản phẩm</h2>
         <p className="mt-2 max-w-3xl text-sm text-white/45">
-          Mỗi danh mục nên được gắn rõ nó thuộc khu nào: dịch vụ số, tài khoản hay card. Bạn có
-          thể đóng mở từng khu để nhìn danh sách gọn hơn.
+          Tạo danh mục để gán cho sản phẩm. Bật hiển thị để khách có thể chọn danh mục đó ngay trên cửa hàng.
         </p>
       </div>
 
-      <form onSubmit={createCategory} className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_240px_auto]">
+      <form onSubmit={saveCategory} className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <input
+          id="marketplace-category-name"
+          aria-label="Tên danh mục"
           value={categoryName}
           onChange={(e) => setCategoryName(e.target.value)}
-          placeholder="Tên danh mục mới"
+          placeholder="Tên danh mục"
+          maxLength={255}
           className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm transition-colors hover:bg-white/10 focus:border-primary focus:outline-none"
           required
         />
 
         <select
+          aria-label="Nhóm quản lý"
           value={storeSection}
           onChange={(e) => setStoreSection(e.target.value)}
           className="cursor-pointer rounded-xl border border-white/10 bg-slate-800 px-4 py-3 text-sm text-white focus:border-primary focus:outline-none"
@@ -168,13 +163,18 @@ const TabCategories = ({ setError, setNotice, refreshKey }) => {
           ))}
         </select>
 
-        <button
-          type="submit"
-          className="glow inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-bold text-white shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98]"
-        >
-          <Plus className="h-4 w-4" />
-          Thêm danh mục
-        </button>
+        <label className="flex min-h-11 items-center gap-3 text-sm text-white/80">
+          <input type="checkbox" checked={publishToStorefront} onChange={(event) => setPublishToStorefront(event.target.checked)} />
+          Hiển thị trong bộ lọc cửa hàng
+        </label>
+
+        <div className="flex flex-wrap gap-2 md:justify-end">
+          {editing && <button type="button" disabled={saving} onClick={resetForm} className="rounded-xl border border-white/10 px-4 py-2">Hủy</button>}
+          <button type="submit" disabled={saving} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2 font-bold text-white disabled:opacity-50">
+            {!editing && <Plus className="h-4 w-4" />}
+            {saving ? 'Đang lưu…' : editing ? 'Lưu danh mục' : 'Thêm danh mục'}
+          </button>
+        </div>
       </form>
 
       <div className="custom-scrollbar max-h-[620px] space-y-4 overflow-y-auto pr-2">
@@ -222,18 +222,20 @@ const TabCategories = ({ setError, setNotice, refreshKey }) => {
                               {group.label}
                             </span>
                           </div>
-                          <p className="mt-1 text-xs text-white/40">ID: {item.id}</p>
+                          {item.storefrontSlug && <p className="mt-1 text-xs text-emerald-300">Hiện trong bộ lọc cửa hàng</p>}
                         </div>
 
                         <div className="flex items-center gap-2">
                           <button
-                            onClick={() => updateCategory(item)}
+                            disabled={saving}
+                            onClick={() => editCategory(item)}
                             className="rounded-lg border border-white/10 bg-white/5 p-2 text-white/70 transition-all hover:bg-white/20 hover:text-white"
                             title="Sửa danh mục"
                           >
                             <Pencil className="h-4 w-4" />
                           </button>
                           <button
+                            disabled={saving}
                             onClick={() => deleteCategory(item)}
                             className="rounded-lg border border-red-500/20 bg-red-500/10 p-2 text-red-400 shadow-sm transition-all hover:bg-red-500 hover:text-white"
                             title="Xóa danh mục"

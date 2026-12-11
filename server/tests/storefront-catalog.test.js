@@ -52,3 +52,25 @@ test('honors maintenance and returns 24 groups per page with available stock fir
   const last = paginateCatalog(groups, sections, { page: 2 });
   assert.equal(last.items[0].available, false);
 });
+
+test('published categories filter their own groups without changing fulfillment categories', () => {
+  const vouchers = { id: 5, name: 'Phiếu quà tặng', storefrontSlug: 'phieu-qua-tang' };
+  const empty = { id: 6, name: 'Mới', storefrontSlug: 'moi' };
+  const products = [
+    { ...card(1, 10000, 9800), category: vouchers },
+    { ...card(2, 50000, 48000), category: vouchers },
+    card(3, 10000, 9800),
+    { id: 4, section: 'custom', name: 'Voucher', price: 10000, quantity: 1, category: vouchers },
+  ];
+  const groups = catalog(products);
+  const result = paginateCatalog(groups, {}, { category: 'danh-muc/phieu-qua-tang', q: 'viettel' }, [vouchers, empty]);
+  assert.deepEqual(result.categories.map(item => item.key), ['danh-muc/phieu-qua-tang', 'danh-muc/moi']);
+  assert.equal(result.total, 1);
+  assert.equal(result.items[0].category, 'cards');
+  assert.equal(result.items[0].optionCount, 2);
+  assert.equal(paginateCatalog(groups, {}, { category: 'cards' }).total, 1);
+  assert.equal(paginateCatalog(groups, {}, {}).total, 3);
+  assert.equal(paginateCatalog(groups, {}, { category: 'danh-muc/moi' }, [vouchers, empty]).total, 0);
+  assert.throws(() => paginateCatalog(groups, {}, { category: 'danh-muc/khong-ton-tai' }), { status: 404 });
+  assert.ok(groups.some(group => group.slug === 'voucher-p4' && group.category === 'accounts' && group.available));
+});

@@ -35,6 +35,11 @@ const ensureMarketplaceSchema = async () => {
       allowNull: false,
       defaultValue: 'service',
     });
+    await ensureColumn('categories', 'storefront_slug', {
+      type: DataTypes.STRING(100),
+      allowNull: true,
+      unique: true,
+    });
 
     await ensureColumn('orders', 'fulfillmentStatus', {
       type: DataTypes.ENUM('pending', 'processing', 'delivered', 'failed', 'manual_review'),
