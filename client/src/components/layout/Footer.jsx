@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Facebook, Mail, ArrowRight, MessageSquare, BookOpen, ShoppingBag, Globe, Shield } from 'lucide-react';
+import { Facebook, Mail, MessageSquare, BookOpen, ShoppingBag, Globe, Shield } from 'lucide-react';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -84,20 +84,10 @@ const Footer = () => {
             </ul>
           </div>
 
-          {/* Column 4: Newsletter */}
-          <div className="space-y-6">
-            <h3 className="text-sm font-black uppercase tracking-widest text-white/80">Nhận thông báo</h3>
-            <p className="text-white/40 text-sm">Đăng ký nhận tin mới</p>
-            <form className="relative mt-4 group" onSubmit={(e) => e.preventDefault()}>
-              <input 
-                type="email" 
-                placeholder="Email của bạn" 
-                className="w-full bg-white/5 border border-white/10 rounded-2xl py-3.5 pl-4 pr-12 text-sm focus:outline-none focus:border-primary transition-all duration-300"
-              />
-              <button className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-primary flex items-center justify-center hover:scale-110 transition-transform shadow-lg glow">
-                <ArrowRight className="w-4 h-4 text-white" />
-              </button>
-            </form>
+          <div className="space-y-3">
+            <h3 className="text-sm font-black uppercase tracking-widest text-white/80">Hỗ trợ mua hàng</h3>
+            <Link to="/cua-hang/tra-cuu" className="block text-sm text-white/60 hover:text-white">Tra cứu đơn</Link>
+            <Link to="/dieu-khoan" className="block text-sm text-white/60 hover:text-white">Giao hàng và hoàn tiền</Link>
           </div>
         </div>
 

@@ -1,73 +1,27 @@
-import React from 'react';
-import { ShieldCheck, ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-const Terms = () => {
-  return (
-    <div className="site-page mx-auto max-w-4xl space-y-[var(--site-page-gap)]">
-      <Link 
-        to="/" 
-        className="inline-flex items-center gap-2 text-white/40 hover:text-white transition-colors group mb-8"
-      >
-        <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-        <span>Quay lại Trang chủ</span>
-      </Link>
+export default function Terms() {
+  return <div className="site-page mx-auto max-w-4xl">
+    <article className="prose prose-invert max-w-none site-card glass rounded-xl">
+      <h1 className="site-title">Điều khoản mua hàng và sử dụng</h1>
+      <p>Phiên bản <time dateTime="2026-12-14">14/12/2026</time></p>
+      <p>Cửa hàng số trên nguyenquangson.id.vn do Nguyễn Quang Sơn vận hành. Liên hệ hỗ trợ qua <a href="mailto:Quangsonnguyen2807@gmail.com">Quangsonnguyen2807@gmail.com</a> hoặc <Link to="/lien-he">trang Liên hệ</Link>.</p>
 
-      <header className="space-y-4">
-        <div className="flex items-center gap-3">
-          <ShieldCheck className="text-primary w-8 h-8" />
-          <h1 className="site-title font-bold tracking-tight">Điều khoản sử dụng</h1>
-        </div>
-        <p className="text-white/40 italic">Cập nhật lần cuối: {new Date().toLocaleDateString('vi-VN')}</p>
-      </header>
+      <h2>Xác nhận đơn và thanh toán</h2>
+      <p>Bạn chọn sản phẩm hoặc gói dịch vụ, nhập thông tin nhận hàng, rồi kiểm tra số lượng, thông tin đích và tổng tiền bằng VND ở màn hình xác nhận. Bạn có thể quay lại chỉnh sửa trước khi tạo mã QR hoặc thanh toán bằng quỹ nội bộ. Tạo mã QR là bước lấy thông tin chuyển khoản. Website xác nhận thanh toán sau khi đối soát giao dịch. Thanh toán bằng quỹ sử dụng số dư trong tài khoản.</p>
 
-      <section className="prose prose-invert max-w-none site-card glass rounded-xl border-white/5 space-y-8">
-        <div className="space-y-4">
-          <h2 className="text-2xl font-bold text-secondary">1. Chấp nhận Điều khoản</h2>
-          <p className="text-white/70 leading-relaxed">
-            Bằng việc truy cập hoặc sử dụng website này, bạn đồng ý tuân thủ các Điều khoản sử dụng này. Nếu bạn không đồng ý với bất kỳ phần nào của các điều khoản, vui lòng không sử dụng dịch vụ của chúng tôi.
-          </p>
-        </div>
+      <h2>Giao hàng và theo dõi đơn</h2>
+      <p>Sản phẩm số được giao theo thông tin trên trang sản phẩm. Mã hoặc thông tin nhận hàng có thể được gửi qua email hoặc hiển thị trong chi tiết đơn. Với dịch vụ thực hiện cho một tài khoản, số điện thoại hoặc đường dẫn, hãy kiểm tra thông tin đích trước khi thanh toán. Thời gian thực hiện tùy sản phẩm và nhà cung cấp.</p>
+      <p>Lưu mã đơn để <Link to="/cua-hang/tra-cuu">tra cứu trạng thái</Link>. Các đơn thanh toán bằng quỹ cũng xuất hiện trong <Link to="/tai-khoan?muc=don-hang">lịch sử mua hàng</Link>.</p>
 
-        <div className="space-y-4">
-          <h2 className="text-2xl font-bold text-secondary">2. Quyền sở hữu trí tuệ</h2>
-          <p className="text-white/70 leading-relaxed">
-            Toàn bộ nội dung trên website bao gồm hình ảnh, video, mã nguồn, bài viết đều thuộc quyền sở hữu của Nguyễn Quang Sơn (hoặc được cấp phép sử dụng hợp pháp). Bạn không được phép sao chép hoặc thương mại hóa khi chưa có sự đồng ý bằng văn bản.
-          </p>
-        </div>
+      <h2>Hủy đơn, giao lại và hoàn tiền</h2>
+      <p>Nếu cần hủy đơn, đã chuyển khoản nhưng chưa thấy xác nhận, chưa nhận hàng, nhận sai sản phẩm hoặc mã không dùng được, hãy liên hệ hỗ trợ và nêu mã đơn. Cửa hàng sẽ kiểm tra trạng thái thanh toán và giao hàng, sau đó phản hồi về việc hủy, giao lại, khắc phục hoặc hoàn tiền theo tình trạng đơn và quyền của người tiêu dùng theo pháp luật.</p>
 
-        <div className="space-y-4">
-          <h2 className="text-2xl font-bold text-secondary">3. Sử dụng dịch vụ</h2>
-          <p className="text-white/70 leading-relaxed">
-            Người dùng cam kết cung cấp thông tin chính xác khi sử dụng các tính năng liên hệ hoặc mua hàng tự động. Nghiêm cấm mọi hành vi tấn công, phá hoại hoặc can thiệp bất hợp pháp vào hệ thống của website.
-          </p>
-        </div>
+      <h2>Khiếu nại và dữ liệu cá nhân</h2>
+      <p>Gửi mã đơn, email nhận hàng và mô tả vấn đề qua kênh hỗ trợ để cửa hàng kiểm tra. Hạn chế gửi chứng từ có dữ liệu ngân hàng không cần thiết. Bạn có thể xem cách xử lý dữ liệu và gửi yêu cầu về quyền riêng tư trong <Link to="/bao-mat">Chính sách bảo vệ dữ liệu cá nhân</Link>.</p>
 
-        <div className="space-y-4">
-          <h2 className="text-2xl font-bold text-secondary">4. Giới thiệu sản phẩm kỹ thuật số</h2>
-          <p className="text-white/70 leading-relaxed">
-            Các sản phẩm số được bán trên "Chợ số tự động" sẽ được giao tự động qua email sau khi thanh toán thành công. Do tính chất đặc thù của hàng kỹ thuật số, chúng tôi không hỗ trợ hoàn tiền sau khi mã đã được gửi đi, trừ trường hợp lỗi kỹ thuật từ phía hệ thống.
-          </p>
-        </div>
-
-        <div className="space-y-4">
-          <h2 className="text-2xl font-bold text-secondary">5. Liên hệ giải quyết tranh chấp</h2>
-          <p className="text-white/70 leading-relaxed">
-            Mọi khiếu nại hoặc thắc mắc sẽ được giải quyết trên tinh thần hợp tác và thương lượng. Bạn có thể liên hệ trực tiếp qua mục "Liên hệ" trên website để được hỗ trợ nhanh nhất.
-          </p>
-        </div>
-      </section>
-
-      <div className="text-center py-12">
-        <Link 
-          to="/lien-he" 
-          className="px-8 py-4 bg-primary text-white rounded-2xl font-bold hover:scale-105 transition-transform shadow-xl glow inline-block"
-        >
-          Tôi có thắc mắc khác
-        </Link>
-      </div>
-    </div>
-  );
-};
-
-export default Terms;
+      <h2>Sử dụng website</h2>
+      <p>Sử dụng dịch vụ đúng mục đích và theo điều kiện của từng sản phẩm. Việc sử dụng phần mềm hoặc nội dung trên website tuân theo giấy phép được công bố cùng phần mềm hoặc nội dung đó.</p>
+    </article>
+  </div>;
+}

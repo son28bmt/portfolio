@@ -22,6 +22,10 @@ const Message = sequelize.define('Message', {
     type: DataTypes.TEXT,
     allowNull: false,
   },
+  privacyConsent: {
+    type: DataTypes.JSON,
+    allowNull: true,
+  },
   status: {
     type: DataTypes.ENUM('unread', 'read'),
     defaultValue: 'unread',

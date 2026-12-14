@@ -1,5 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { toast } from '../../../shared/notifications/toast.js';
+import contactPrivacy from '../../../shared/contact-privacy.json';
+import { Link } from 'react-router-dom';
 import { Turnstile } from '@marsidev/react-turnstile';
 import api from '../services/api';
 import { motion } from 'framer-motion'; // eslint-disable-line no-unused-vars
@@ -13,12 +15,14 @@ const Contact = () => {
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [consent, setConsent] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState(null);
   const turnstileRef = useRef();
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (!consent || isSubmitting) return;
     if (!turnstileToken && (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1')) {
       toast.info("Hệ thống đang kiểm tra bảo mật (Anti-Bot)... Vui lòng đợi 1 giây rồi thử lại!");
       return;
@@ -27,7 +31,7 @@ const Contact = () => {
     setIsSubmitting(true);
     const notice = toast.loading('Đang gửi tin nhắn…');
     try {
-      await api.post('/contact', { ...formState, turnstileToken }, {
+      await api.post('/contact', { ...formState, turnstileToken, privacyConsent: { accepted: true, version: contactPrivacy.version } }, {
         headers: {
           'x-turnstile-token': turnstileToken
         }
@@ -35,11 +39,11 @@ const Contact = () => {
       notice.success('Đã gửi tin nhắn.');
       setSubmitted(true);
       setFormState({ name: '', email: '', message: '' });
+      setConsent(false);
       setTurnstileToken(null);
       if (turnstileRef.current) turnstileRef.current.reset();
     } catch (err) {
-      console.error('Lỗi gửi tin nhắn:', err);
-      notice.error('Không thể gửi tin nhắn. Vui lòng thử lại sau.');
+      notice.error(err.response?.data?.message || 'Không thể gửi tin nhắn. Vui lòng thử lại sau.');
     } finally {
       setIsSubmitting(false);
     }
@@ -140,7 +144,7 @@ const Contact = () => {
                 </div>
                 <h3 className="text-2xl font-bold mb-2">Đã gửi tin nhắn!</h3>
                 <p className="text-white/50 mb-8">Cảm ơn bạn đã liên hệ. Tôi sẽ phản hồi sớm nhất có thể.</p>
-                <button 
+                <button
                   onClick={() => setSubmitted(false)}
                   className="px-8 py-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl transition-all"
                 >
@@ -185,9 +189,16 @@ const Contact = () => {
                   ></textarea>
                 </div>
                 
-                <button 
+                <div className="space-y-2 text-sm text-white/75">
+                  <label className="flex items-start gap-2">
+                    <input required type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)} className="mt-1 shrink-0" />
+                    <span>{contactPrivacy.notice}</span>
+                  </label>
+                  <Link to="/bao-mat" target="_blank" rel="noopener" className="text-blue-300 underline">Chính sách bảo mật</Link>
+                </div>
+                <button
                   type="submit"
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || !consent}
                   className="w-full py-4 bg-primary hover:bg-primary/90 text-white rounded-2xl font-bold flex items-center justify-center gap-3 transition-all glow disabled:opacity-50"
                 >
                   {isSubmitting ? (

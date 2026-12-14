@@ -246,6 +246,11 @@ export default function StorefrontCheckout({ product, art, reload }) {
             </select>
           </label></div>}
           {walletEligible && <p className="storefront-payment-note">Thanh toán bằng ví sẽ giao hàng về <strong>{profileEmail}</strong>.</p>}
+          <p className="storefront-payment-note">
+            Xem <Link to="/dieu-khoan" target="_blank" rel="noopener" className="underline">điều khoản mua hàng và hoàn tiền</Link>{' '}
+            trước khi xác nhận. Thông tin đơn dùng để thanh toán, giao hàng và hỗ trợ theo{' '}
+            <Link to="/bao-mat" target="_blank" rel="noopener" className="underline">chính sách bảo mật</Link>.
+          </p>
           {!local && siteKey && <Turnstile ref={challenge} siteKey={siteKey}
             onSuccess={value => { setToken(value); setTurnstileError(false); }} onExpire={() => setToken('')}
             onError={() => { setToken(''); setTurnstileError(true); }} options={{ theme: 'dark', size: 'flexible' }} />}

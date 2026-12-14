@@ -166,6 +166,9 @@ const Register = () => {
               />
             </div>
 
+            <p className="text-sm text-white/70 md:col-span-2">
+              Thông tin đăng ký dùng để tạo, xác thực và hỗ trợ tài khoản. Xem <Link to="/bao-mat" target="_blank" rel="noopener" className="text-secondary underline">Chính sách bảo vệ dữ liệu cá nhân</Link>.
+            </p>
             <button
               type="submit"
               disabled={loading}

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { toast } from '../../../shared/notifications/toast.js';
-import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { motion, AnimatePresence } from 'framer-motion'; // eslint-disable-line no-unused-vars
 import { Sparkles, MessageSquare, Upload, Play, CheckCircle2, AlertCircle, Wand2, ArrowRight, Download, Send, ImagePlus, X, Trash2, KeyRound, Mail } from 'lucide-react';
@@ -15,6 +15,13 @@ const PLAYGROUND_TOOLS = [
   { key: 'tts', label: 'TTS & Lồng tiếng', icon: Play, activeClass: 'bg-purple-600 text-white shadow-[0_0_20px_rgba(147,51,234,0.4)]', inactiveClass: 'text-white/40 hover:text-white' },
   { key: 'mail', label: 'Mail ảo', icon: Mail, activeClass: 'bg-emerald-600 text-white shadow-[0_0_20px_rgba(16,185,129,0.35)]', inactiveClass: 'text-white/40 hover:text-white' },
 ];
+
+function AiProcessingNotice({ children }) {
+  return <p className="text-xs text-white/60">
+    {children}{' '}
+    <Link to="/bao-mat" target="_blank" rel="noopener" className="underline">Quyền riêng tư</Link>
+  </p>;
+}
 
 const PlaygroundTabs = ({ activeTool, onChangeTool }) => {
   const activeToolMeta = PLAYGROUND_TOOLS.find((tool) => tool.key === activeTool);
@@ -315,7 +322,7 @@ const AIChatDemoLocalHistory = () => {
             <Sparkles className="w-4 h-4 md:w-5 md:h-5 text-white" />
           </div>
           <div>
-            <h3 className="font-bold text-sm md:text-base">Trợ Lý GuangShan</h3>
+            <h3 className="font-bold text-sm md:text-base">Trợ lý AI GuangShan</h3>
             <p className="text-[10px] text-green-400 flex items-center gap-1">
               <span className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse" /> Trực tuyến
             </p>
@@ -412,6 +419,7 @@ const AIChatDemoLocalHistory = () => {
         />
       </div>
 
+      <div className="shrink-0 px-3 pb-2"><AiProcessingNotice>Tin nhắn và ảnh có thể được gửi đến nhà cung cấp AI. Tránh gửi thông tin cá nhân hoặc nội dung mật.</AiProcessingNotice></div>
       <form onSubmit={handleSend} className="flex shrink-0 items-center gap-2 border-t border-white/5 bg-white/5 p-2 sm:p-3">
         <input 
           type="file" 
@@ -642,6 +650,7 @@ const SubTranslatorDemo = () => {
             <div className="space-y-2">
               <h3 className="text-3xl font-bold">Dịch thuật Phụ đề</h3>
               <p className="text-white/40">Tải lên video hoặc file .srt để dịch tự động</p>
+              <AiProcessingNotice>Nội dung tải lên có thể được xử lý bởi dịch vụ phiên âm hoặc dịch AI. Chỉ gửi tệp bạn có quyền chia sẻ.</AiProcessingNotice>
             </div>
             <label className="cursor-pointer group block space-y-4">
               <input type="file" className="hidden" accept="video/*,audio/*,.srt" onChange={handleFileChange} />
@@ -884,6 +893,7 @@ const TTSDemo = () => {
             <div className="space-y-2">
               <h3 className="text-3xl font-bold">TTS & Thuyết minh</h3>
               <p className="text-white/40">Chuyển văn bản thành giọng nói hoặc lồng tiếng cho file SRT</p>
+              <AiProcessingNotice>Văn bản có thể được gửi đến dịch vụ tạo giọng nói. Tránh gửi nội dung mật hoặc dữ liệu không cần thiết.</AiProcessingNotice>
             </div>
             <div className="flex bg-white/5 p-1 rounded-xl border border-white/10 w-fit mx-auto">
               <button onClick={() => setInputType('text')} className={`px-4 py-2 rounded-lg text-xs font-bold transition-all ${inputType === 'text' ? 'bg-purple-600 text-white' : 'text-white/40'}`}>Văn bản thuần</button>

@@ -116,7 +116,8 @@ const FloatingChat = () => {
 
   // Persistence for AI chat
   useEffect(() => {
-    localStorage.setItem(AI_CHAT_HISTORY_KEY, JSON.stringify(aiMessages.slice(-MAX_CHAT_HISTORY_MESSAGES)));
+    if (aiMessages.length === 1 && aiMessages[0] === AI_WELCOME) localStorage.removeItem(AI_CHAT_HISTORY_KEY);
+    else localStorage.setItem(AI_CHAT_HISTORY_KEY, JSON.stringify(aiMessages.slice(-MAX_CHAT_HISTORY_MESSAGES)));
   }, [aiMessages]);
 
   useEffect(() => {
@@ -440,6 +441,17 @@ const FloatingChat = () => {
                    </div>
                 )}
                 
+                <p className="mb-2 text-xs text-white/65">
+                  {activeTab === 'ai'
+                    ? 'Bạn đang trò chuyện với AI. Tin nhắn và ảnh gửi đi có thể được xử lý bởi nhà cung cấp AI. Tránh gửi thông tin cá nhân hoặc nội dung mật.'
+                    : 'Nội dung bạn gửi được lưu để tiếp nhận và phản hồi yêu cầu hỗ trợ.'}{' '}
+                  <a href="/bao-mat" target="_blank" rel="noopener" className="underline">Quyền riêng tư</a>
+                </p>
+                {activeTab === 'ai' && aiMessages.length > 1 && <button type="button" disabled={isAiTyping}
+                  onClick={() => { setAiMessages([AI_WELCOME]); setAiInput(''); setSelectedImage(null); }}
+                  className="mb-2 inline-flex items-center gap-1 text-xs text-white/65 underline disabled:opacity-50">
+                  <Trash2 size={13} aria-hidden="true" /> Xóa lịch sử AI trên thiết bị này
+                </button>}
                 <form onSubmit={activeTab === 'ai' ? handleAiSend : handleStaffSend} className="flex gap-3 items-center">
                   <div className="flex-grow flex items-center bg-black/40 border border-white/10 rounded-[24px] px-2 focus-within:border-primary/50 transition-all">
                     {activeTab === 'ai' && (
