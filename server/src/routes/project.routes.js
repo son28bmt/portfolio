@@ -426,11 +426,13 @@ router.get('/:id/download/:type', downloadLimiter, async (req, res) => {
 
 router.get('/', async (req, res) => {
   try {
-    const page = parseInt(req.query.page, 10) || 1;
-    const limit = Math.min(parseInt(req.query.limit, 10) || 10, 50);
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.max(1, Math.min(parseInt(req.query.limit, 10) || 10, 50));
     const offset = (page - 1) * limit;
+    const category = readSingleQueryValue(req.query.category);
     const { count, rows } = await Project.findAndCountAll({
-      order: [['createdAt', 'DESC']],
+      where: category && category.toLowerCase() !== 'all' ? { category } : {},
+      order: [['createdAt', 'DESC'], ['id', 'DESC']],
       limit,
       offset,
     });

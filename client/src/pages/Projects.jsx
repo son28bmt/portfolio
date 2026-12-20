@@ -73,6 +73,7 @@ const Projects = () => {
   const [activeCategory, setActiveCategory] = useState('All');
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [selectedDemo, setSelectedDemo] = useState(null);
   const [selectedProject, setSelectedProject] = useState(null);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
@@ -80,26 +81,31 @@ const Projects = () => {
   const [totalPages, setTotalPages] = useState(1);
 
   useEffect(() => {
+    const controller = new AbortController();
     const fetchProjects = async () => {
       setLoading(true);
+      setLoadError(false);
       try {
-        const { data } = await api.get('/projects', { params: { page, limit: 6 } });
+        const { data } = await api.get('/projects', {
+          params: { page, limit: 6, category: activeCategory === 'All' ? undefined : activeCategory },
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted) return;
         const items = Array.isArray(data.items) ? data.items : [];
         const normalized = items.map(normalizeProject);
         setProjects(normalized);
-        setTotalPages(data.totalPages || 1);
+        setTotalPages(data.totalPages || 0);
       } catch (err) {
+        if (controller.signal.aborted) return;
         console.error('Lỗi khi tải dự án:', err);
+        setLoadError(true);
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     };
     fetchProjects();
-  }, [page]);
-
-  const filteredProjects = activeCategory === 'All'
-    ? projects
-    : projects.filter((project) => project.category === activeCategory);
+    return () => controller.abort();
+  }, [activeCategory, page]);
 
   const openGallery = (project) => {
     setSelectedProject(project);
@@ -140,7 +146,14 @@ const Projects = () => {
             {categories.map((cat) => (
               <button
                 key={cat}
-                onClick={() => setActiveCategory(cat)}
+                type="button"
+                aria-pressed={activeCategory === cat}
+                onClick={() => {
+                  if (cat === activeCategory) return;
+                  setLoading(true);
+                  setActiveCategory(cat);
+                  setPage(1);
+                }}
                 className={`min-h-9 rounded-lg px-3 py-1.5 text-sm font-medium transition-all whitespace-nowrap ${activeCategory === cat
                     ? 'bg-primary text-white shadow-lg glow'
                     : 'text-white/40 hover:text-white'
@@ -158,13 +171,17 @@ const Projects = () => {
           <div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
           <p className="text-white/40 animate-pulse">Đang tải danh sách dự án...</p>
         </div>
+      ) : loadError ? (
+        <p role="alert" className="py-12 text-center text-white/60">Không tải được danh sách dự án. Bạn thử tải lại trang nhé.</p>
+      ) : projects.length === 0 ? (
+        <p className="py-12 text-center text-white/60">Chưa có dự án trong danh mục này.</p>
       ) : (
         <motion.div
           layout
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 lg:gap-4"
         >
           <AnimatePresence mode="popLayout">
-            {filteredProjects.map((project) => (
+            {projects.map((project) => (
               <motion.div
                 layout
                 key={project.id}
@@ -304,7 +321,7 @@ const Projects = () => {
       )}
 
       {/* Pagination Controls */}
-      {totalPages > 1 && (
+      {!loading && !loadError && totalPages > 1 && (
         <div className="flex items-center justify-center gap-2 mt-6 pt-4 border-t border-white/10">
           <button
             disabled={page === 1}
