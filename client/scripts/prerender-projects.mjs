@@ -35,8 +35,11 @@ async function getProjects() {
 
 function renderProjectHtml(template, project) {
   const slug = project.slug || project.id;
-  const canonical = `${siteUrl}/du-an/${encodeURIComponent(slug)}`;
-  const title = `${project.title || 'Dự án'} | Dự án Nguyễn Quang Sơn`;
+  // Feed the editable project SEO fields into the static HTML generated for crawlers.
+  if (project.seoDescription) project.description = project.seoDescription;
+  if (project.ogImage) project.image = project.ogImage;
+  const canonical = project.canonicalUrl || `${siteUrl}/du-an/${encodeURIComponent(slug)}`;
+  const title = project.seoTitle || `${project.title || 'Dự án'} | Dự án Nguyễn Quang Sơn`;
   const summary = description(project);
   const image = absoluteImage(project.image || project.images?.[0]);
   const tech = Array.isArray(project.tech) ? project.tech : [];

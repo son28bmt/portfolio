@@ -34,6 +34,26 @@ const Project = sequelize.define('Project', {
     type: DataTypes.TEXT,
     allowNull: false,
   },
+  seoTitle: {
+    type: DataTypes.STRING(255),
+    field: 'seo_title',
+    allowNull: true,
+  },
+  seoDescription: {
+    type: DataTypes.STRING(500),
+    field: 'seo_description',
+    allowNull: true,
+  },
+  ogImage: {
+    type: DataTypes.TEXT,
+    field: 'og_image',
+    allowNull: true,
+  },
+  canonicalUrl: {
+    type: DataTypes.STRING(500),
+    field: 'canonical_url',
+    allowNull: true,
+  },
   category: {
     type: DataTypes.STRING,
     allowNull: false,

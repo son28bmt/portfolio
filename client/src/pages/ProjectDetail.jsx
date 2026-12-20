@@ -71,7 +71,21 @@ const ProjectDetail = () => {
   const siteUrl = 'https://nguyenquangson.id.vn';
   const pageTitle = project ? `${project.title} | Dự án Nguyễn Quang Sơn` : 'Đang tải dự án...';
   const pageDesc = project ? (project.description || project.title) : 'Chi tiết dự án phần mềm của Nguyễn Quang Sơn.';
-  const canonicalUrl = `${siteUrl}/du-an/${id}`;
+  const seoTitle = project?.seoTitle || pageTitle;
+  const seoDescription = project?.seoDescription || pageDesc;
+  const seoCanonicalUrl = project?.canonicalUrl || `${siteUrl}/du-an/${project?.slug || id}`;
+  const socialImage = project?.ogImage || project?.image;
+  const projectSchema = project ? {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: project.title,
+    description: seoDescription,
+    url: seoCanonicalUrl,
+    ...(socialImage ? { image: socialImage } : {}),
+    applicationCategory: project.category || 'SoftwareApplication',
+    operatingSystem: project.category === 'Mobile' ? 'Android, iOS' : 'Web',
+    author: { '@type': 'Person', name: 'Nguyễn Quang Sơn', url: siteUrl },
+  } : null;
 
   if (loading) {
     return (
@@ -105,13 +119,16 @@ const ProjectDetail = () => {
   return (
     <div className="site-page site-balanced site-balanced-wide overflow-x-clip text-[#dee5ff] selection:bg-primary/30">
       <Helmet>
-        <title>{pageTitle}</title>
-        <meta name="description" content={pageDesc} />
-        <link rel="canonical" href={canonicalUrl} />
-        <meta property="og:title" content={pageTitle} />
-        <meta property="og:description" content={pageDesc} />
-        <meta property="og:url" content={canonicalUrl} />
-        <meta property="og:image" content={project.image} />
+        <title>{seoTitle}</title>
+        <meta name="description" content={seoDescription} />
+        <meta name="robots" content="index, follow" />
+        <link rel="canonical" href={seoCanonicalUrl} />
+        <meta property="og:title" content={seoTitle} />
+        <meta property="og:description" content={seoDescription} />
+        <meta property="og:url" content={seoCanonicalUrl} />
+        <meta property="og:type" content="article" />
+        {socialImage && <meta property="og:image" content={socialImage} />}
+        {projectSchema && <script type="application/ld+json">{JSON.stringify(projectSchema)}</script>}
       </Helmet>
 
       {/* Progress Bar */}

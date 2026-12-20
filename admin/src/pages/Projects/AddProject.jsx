@@ -44,6 +44,10 @@ const AddProject = () => {
   const [formData, setFormData] = useState({
     title: '',
     description: '',
+    seoTitle: '',
+    seoDescription: '',
+    ogImage: '',
+    canonicalUrl: '',
     category: 'Web',
     tech: '',
     github: '',
@@ -227,6 +231,33 @@ const AddProject = () => {
               placeholder="React, NodeJS, PostgreSQL..."
               required
             />
+          </div>
+        </div>
+
+        <div className="glass p-8 rounded-[32px] space-y-5">
+          <div>
+            <h3 className="font-bold">SEO cho Google</h3>
+            <p className="text-xs text-white/40 mt-1">Dùng cho tiêu đề, mô tả và ảnh khi Google hoặc mạng xã hội đọc trang dự án.</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-white/40 uppercase ml-1">Meta title</label>
+              <input type="text" maxLength="255" value={formData.seoTitle} onChange={(e) => setFormData({...formData, seoTitle: e.target.value})} className="w-full bg-white/5 border border-white/10 rounded-2xl py-3 px-4 text-sm focus:outline-none focus:border-primary transition-all" placeholder="Expenshot – Ghi chi tiêu bằng ảnh" />
+              <p className="text-[11px] text-white/35 text-right">{formData.seoTitle.length}/255</p>
+            </div>
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-white/40 uppercase ml-1">Ảnh OG (tùy chọn)</label>
+              <input type="url" value={formData.ogImage} onChange={(e) => setFormData({...formData, ogImage: e.target.value})} className="w-full bg-white/5 border border-white/10 rounded-2xl py-3 px-4 text-sm focus:outline-none focus:border-primary transition-all" placeholder="Để trống sẽ dùng ảnh đại diện" />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <label className="text-xs font-bold text-white/40 uppercase ml-1">Meta description</label>
+            <textarea rows="3" maxLength="500" value={formData.seoDescription} onChange={(e) => setFormData({...formData, seoDescription: e.target.value})} className="w-full bg-white/5 border border-white/10 rounded-2xl py-3 px-4 text-sm focus:outline-none focus:border-primary transition-all resize-none" placeholder="Expenshot giúp ghi lại khoản chi tiêu nhanh chóng bằng cách chụp ảnh hóa đơn..." />
+            <p className="text-[11px] text-white/35 text-right">{formData.seoDescription.length}/500</p>
+          </div>
+          <div className="space-y-2">
+            <label className="text-xs font-bold text-white/40 uppercase ml-1">Canonical URL (tùy chọn)</label>
+            <input type="url" value={formData.canonicalUrl} onChange={(e) => setFormData({...formData, canonicalUrl: e.target.value})} className="w-full bg-white/5 border border-white/10 rounded-2xl py-3 px-4 text-sm focus:outline-none focus:border-primary transition-all" placeholder="Để trống sẽ tự dùng URL /du-an/slug" />
           </div>
         </div>
 
