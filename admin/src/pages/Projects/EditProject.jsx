@@ -3,6 +3,7 @@ import { toast } from '../../../../shared/notifications/toast.js';
 import { useNavigate, useParams } from 'react-router-dom';
 import api from '../../services/api';
 import { uploadToCloudflareR2 } from '../../services/uploadService';
+import ProjectOgImageField from './ProjectOgImageField';
 import { ArrowLeft, Save, Image as ImageIcon, Github, Globe, Upload, X, Download } from 'lucide-react';
 
 const toArray = (value) => {
@@ -63,6 +64,7 @@ const EditProject = () => {
 
   const [fetching, setFetching] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingOgImage, setUploadingOgImage] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
   const [uploadingGallery, setUploadingGallery] = useState(false);
   const [uploadingApk, setUploadingApk] = useState(false);
@@ -211,6 +213,7 @@ const EditProject = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (uploadingOgImage) return;
     setSaving(true);
 
     const notice = toast.loading('Đang lưu dự án…');
@@ -326,10 +329,13 @@ const EditProject = () => {
               <input type="text" maxLength="255" value={formData.seoTitle} onChange={(e) => setFormData({ ...formData, seoTitle: e.target.value })} className="w-full bg-white/5 border border-white/10 rounded-2xl py-3 px-4 text-sm focus:outline-none focus:border-primary transition-all" placeholder="Expenshot – Ghi chi tiêu bằng ảnh" />
               <p className="text-[11px] text-white/35 text-right">{formData.seoTitle.length}/255</p>
             </div>
-            <div className="space-y-2">
-              <label className="text-xs font-bold text-white/40 uppercase ml-1">Ảnh OG (tùy chọn)</label>
-              <input type="url" value={formData.ogImage} onChange={(e) => setFormData({ ...formData, ogImage: e.target.value })} className="w-full bg-white/5 border border-white/10 rounded-2xl py-3 px-4 text-sm focus:outline-none focus:border-primary transition-all" placeholder="Để trống sẽ dùng ảnh đại diện" />
-            </div>
+            <ProjectOgImageField
+              value={formData.ogImage}
+              onChange={(ogImage) => setFormData((prev) => ({ ...prev, ogImage }))}
+              uploading={uploadingOgImage}
+              setUploading={setUploadingOgImage}
+              disabled={saving}
+            />
           </div>
           <div className="space-y-2">
             <label className="text-xs font-bold text-white/40 uppercase ml-1">Meta description</label>
@@ -602,7 +608,7 @@ const EditProject = () => {
           </button>
           <button
             type="submit"
-            disabled={saving}
+            disabled={saving || uploadingOgImage}
             className="px-10 py-4 bg-primary text-white rounded-2xl font-bold flex items-center gap-2 hover:scale-[1.02] active:scale-[0.98] transition-all glow disabled:opacity-50"
           >
             <Save className="w-5 h-5" />
