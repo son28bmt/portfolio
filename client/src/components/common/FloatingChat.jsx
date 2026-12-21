@@ -171,10 +171,7 @@ const FloatingChat = () => {
       }
     };
 
-    const socketUrl = getSocketUrl();
-    console.log('[Socket] Connecting to:', socketUrl);
-
-    socketRef.current = io(socketUrl, {
+    socketRef.current = io(getSocketUrl(), {
       transports: ['websocket', 'polling'],
       withCredentials: true
     });
@@ -194,7 +191,9 @@ const FloatingChat = () => {
           setUnreadCount(0);
         }
       } catch (err) {
-        console.error('Failed to load staff history:', err);
+        if (import.meta.env.DEV) {
+          console.error('Failed to load staff history:', err.response?.status);
+        }
       }
     };
 
