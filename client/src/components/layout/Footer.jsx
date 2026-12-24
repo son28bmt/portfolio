@@ -2,6 +2,8 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Facebook, Mail, MessageSquare, BookOpen, ShoppingBag, Globe, Shield } from 'lucide-react';
 
+const contactEmail = 'quangsonnguyen.dev@gmail.com';
+
 const Footer = () => {
   const currentYear = new Date().getFullYear();
 
@@ -32,7 +34,8 @@ const Footer = () => {
                 <Facebook className="w-5 h-5" />
               </a>
               <a 
-                href="mailto:Quangsonnguyen2807@gmail.com"
+                href={`mailto:${contactEmail}`}
+                aria-label="Gửi email liên hệ"
                 className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white/60 hover:bg-secondary/20 hover:text-secondary transition-all duration-300"
               >
                 <Mail className="w-5 h-5" />
@@ -91,8 +94,23 @@ const Footer = () => {
           </div>
         </div>
 
+        <address className="flex flex-wrap gap-x-6 gap-y-2 border-t border-white/5 pt-4 text-sm not-italic text-white/60">
+          <span>
+            Email liên hệ:{' '}
+            <a href={`mailto:${contactEmail}`} className="break-all text-white/80 hover:underline">
+              {contactEmail}
+            </a>
+          </span>
+          <span>
+            SĐT:{' '}
+            <a href="tel:+84915582684" className="whitespace-nowrap text-white/80 hover:underline">
+              0915 582 684
+            </a>
+          </span>
+        </address>
+
         {/* Bottom Bar */}
-        <div className="flex flex-col items-start justify-between gap-3 border-t border-white/5 pt-4 md:flex-row md:items-center">
+        <div className="flex flex-col items-start justify-between gap-3 pt-4 md:flex-row md:items-center">
           <p className="text-[11px] font-bold text-white/20 uppercase tracking-widest">
             © {currentYear} Nguyễn Quang Sơn. Vibe with AI. All rights reserved.
           </p>

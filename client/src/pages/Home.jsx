@@ -1,25 +1,13 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
 import {
-  Terminal,
-  Code2,
-  Rocket,
   ArrowRight,
-  Database,
-  Server,
-  Cpu,
-  Layers,
   ExternalLink,
   Github,
   Calendar,
   Clock,
-  Sparkles,
-  BookOpen,
-  Smartphone,
-  Globe,
-  CheckCircle2,
 } from 'lucide-react';
 
 const parseArrayField = (value) => {
@@ -48,49 +36,10 @@ const normalizeProject = (project) => {
 };
 
 const Home = () => {
-  // 1. Typing Slogan Effect
-  const words = useMemo(
-    () => [
-      'Xây dựng Web & Mobile Apps tối ưu',
-      'Thiết kế hệ thống hiệu năng cao',
-      'Biến ý tưởng thành sản phẩm thực tế',
-    ],
-    []
-  );
-  const [currentWordIndex, setCurrentWordIndex] = useState(0);
-  const [currentText, setCurrentText] = useState('');
-  const [isDeleting, setIsDeleting] = useState(false);
-
-  // Data States
   const [featuredProjects, setFeaturedProjects] = useState([]);
   const [recentBlogs, setRecentBlogs] = useState([]);
   const [loadingProjects, setLoadingProjects] = useState(true);
   const [loadingBlogs, setLoadingBlogs] = useState(true);
-
-  // Active Tech Category
-  const [activeTechCategory, setActiveTechCategory] = useState('all');
-
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      const currentWord = words[currentWordIndex];
-
-      if (!isDeleting) {
-        setCurrentText(currentWord.substring(0, currentText.length + 1));
-        if (currentText === currentWord) {
-          setTimeout(() => setIsDeleting(true), 2200);
-        }
-      } else {
-        setCurrentText(currentWord.substring(0, currentText.length - 1));
-        if (currentText === '') {
-          setIsDeleting(false);
-          setCurrentWordIndex((prev) => (prev + 1) % words.length);
-        }
-      }
-    }, isDeleting ? 40 : 100);
-
-    return () => clearTimeout(timeout);
-  }, [currentText, isDeleting, currentWordIndex, words]);
-
   // Fetch Featured Projects & Blogs
   useEffect(() => {
     const fetchData = async () => {
@@ -120,42 +69,6 @@ const Home = () => {
     fetchData();
   }, []);
 
-  // Tech Stack Data
-  const techCategories = [
-    { id: 'all', label: 'Tất cả' },
-    { id: 'frontend', label: 'Frontend' },
-    { id: 'backend', label: 'Backend' },
-    { id: 'database', label: 'Database & Cloud' },
-    { id: 'tools', label: 'DevOps & Tools' },
-  ];
-
-  const techStack = [
-    { name: 'React', category: 'frontend', icon: <Code2 className="w-6 h-6 text-cyan-400" />, level: 'Thành thạo' },
-    { name: 'JavaScript (ES6+)', category: 'frontend', icon: <Code2 className="w-6 h-6 text-yellow-400" />, level: 'Thành thạo' },
-    { name: 'TailwindCSS', category: 'frontend', icon: <Code2 className="w-6 h-6 text-sky-400" />, level: 'Thành thạo' },
-    { name: 'HTML5 / CSS3', category: 'frontend', icon: <Code2 className="w-6 h-6 text-orange-400" />, level: 'Thành thạo' },
-    { name: 'Framer Motion', category: 'frontend', icon: <Sparkles className="w-6 h-6 text-purple-400" />, level: 'Hiệu ứng UI' },
-
-    { name: 'Node.js', category: 'backend', icon: <Server className="w-6 h-6 text-emerald-400" />, level: 'Thành thạo' },
-    { name: 'Express.js', category: 'backend', icon: <Server className="w-6 h-6 text-gray-300" />, level: 'Thành thạo' },
-    { name: 'C# / .NET', category: 'backend', icon: <Terminal className="w-6 h-6 text-purple-400" />, level: 'Nền tảng' },
-    { name: 'Python', category: 'backend', icon: <Terminal className="w-6 h-6 text-blue-400" />, level: 'Scripting / AI' },
-    { name: 'RESTful API', category: 'backend', icon: <Rocket className="w-6 h-6 text-amber-400" />, level: 'Thiết kế chuẩn' },
-
-    { name: 'MySQL', category: 'database', icon: <Database className="w-6 h-6 text-blue-500" />, level: 'Quản trị tốt' },
-    { name: 'MongoDB', category: 'database', icon: <Database className="w-6 h-6 text-emerald-500" />, level: 'NoSQL' },
-    { name: 'Cloudflare R2 / S3', category: 'database', icon: <CloudflareIcon className="w-6 h-6 text-amber-500" />, level: 'Lưu trữ Cloud' },
-
-    { name: 'Git & GitHub', category: 'tools', icon: <Github className="w-6 h-6 text-white" />, level: 'Quản lý mã nguồn' },
-    { name: 'Docker / PM2', category: 'tools', icon: <Cpu className="w-6 h-6 text-sky-400" />, level: 'Deploy & Server' },
-    { name: 'Nginx Reverse Proxy', category: 'tools', icon: <Server className="w-6 h-6 text-emerald-400" />, level: 'Cấu hình VPS' },
-  ];
-
-  const filteredTech = useMemo(() => {
-    if (activeTechCategory === 'all') return techStack;
-    return techStack.filter((t) => t.category === activeTechCategory);
-  }, [activeTechCategory]);
-
   return (
     <div className="site-page relative overflow-hidden">
       {/* Background Lights */}
@@ -165,93 +78,42 @@ const Home = () => {
       </div>
 
       <div className="site-balanced">
-        {/* ==================== 1. HERO SECTION ==================== */}
         <section className="mb-[var(--site-section-gap)] flex flex-col items-center text-center">
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-emerald-400"
-          >
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            Sẵn sàng hợp tác cho dự án mới
-          </motion.div>
-
           <h1 className="site-hero-title mb-3 font-extrabold tracking-tight">
-            Nguyễn Quang Sơn <br />
-            <span className="text-gradient">Software Developer</span>
+            Nguyễn Quang Sơn
           </h1>
-
-          {/* Typing Effect */}
-          <div className="mb-3 min-h-7">
-            <p className="font-display text-base text-white/80 sm:text-xl">
-              {currentText}
-              <span className="ml-1 inline-block h-4 w-0.5 animate-pulse bg-primary align-middle" />
-            </p>
-          </div>
-
-          <p className="mb-4 max-w-2xl text-sm leading-relaxed text-white/70 sm:text-base">
-            Chuyên xây dựng các ứng dụng Web & Mobile tối ưu hiệu năng, giao diện hiện đại và trải nghiệm người dùng hoàn hảo.
+          <p className="text-gradient mb-3 text-2xl font-bold tracking-tight sm:text-4xl">
+            Vibe code, biến ý tưởng thành đồ thật
           </p>
-
-          {/* Hero CTAs */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="mb-[var(--site-page-gap)] flex flex-wrap justify-center gap-2"
-          >
+          <p className="mb-5 max-w-2xl text-base leading-relaxed text-white/70">
+            Một góc cho những ai thích mày mò công nghệ, thử AI và chia sẻ những gì mình học được khi làm dự án.
+          </p>
+          <nav aria-label="Khám phá cộng đồng" className="flex flex-wrap justify-center gap-2">
+            <Link
+              to="/huong-dan"
+              className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90"
+            >
+              Xem hướng dẫn
+            </Link>
+            <Link
+              to="/playground"
+              className="inline-flex min-h-11 items-center rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10"
+            >
+              Thử công cụ AI
+            </Link>
             <Link
               to="/du-an"
-              className="group inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90"
-            >
-              Xem Dự Án
-              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-            </Link>
-            <Link
-              to="/lien-he"
               className="inline-flex min-h-11 items-center rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10"
             >
-              Liên Hệ Tôi
+              Khám phá dự án
             </Link>
-            <Link
-              to="/donate"
-              className="inline-flex min-h-11 items-center rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10"
-            >
-              Ủng Hộ Tôi
-            </Link>
-          </motion.div>
-
-          {/* Stats Bar */}
-          <div className="glass grid w-full max-w-4xl grid-cols-2 gap-2 rounded-xl p-2 md:grid-cols-4">
-            <div className="p-3 text-center border-r border-white/5 last:border-r-0">
-              <div className="text-2xl sm:text-3xl font-extrabold text-primary mb-1">10+</div>
-              <div className="text-xs text-white/60 font-medium uppercase tracking-wider">Dự án hoàn thành</div>
-            </div>
-            <div className="p-3 text-center border-r border-white/5 last:border-r-0">
-              <div className="text-2xl sm:text-3xl font-extrabold text-secondary mb-1">100%</div>
-              <div className="text-xs text-white/60 font-medium uppercase tracking-wider">Cam kết chất lượng</div>
-            </div>
-            <div className="p-3 text-center border-r border-white/5 last:border-r-0">
-              <div className="text-2xl sm:text-3xl font-extrabold text-emerald-400 mb-1">Full-Stack</div>
-              <div className="text-xs text-white/60 font-medium uppercase tracking-wider">Web & Mobile App</div>
-            </div>
-            <div className="p-3 text-center last:border-r-0">
-              <div className="text-2xl sm:text-3xl font-extrabold text-amber-400 mb-1">24/7</div>
-              <div className="text-xs text-white/60 font-medium uppercase tracking-wider">Hỗ trợ & Bảo trì</div>
-            </div>
-          </div>
+          </nav>
         </section>
 
-        {/* ==================== 2. FEATURED PROJECTS ==================== */}
+        {/* Featured projects */}
         <section className="mb-[var(--site-section-gap)]">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-5 gap-3">
-            <div>
-              <div className="inline-flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-widest mb-2">
-                <Sparkles className="w-4 h-4" /> Portfolio tiêu biểu
-              </div>
-              <h2 className="text-2xl sm:text-4xl font-bold text-white">Dự Án Nổi Bật</h2>
-            </div>
+            <h2 className="text-2xl font-bold text-white sm:text-4xl">Dự án nổi bật</h2>
             <Link
               to="/du-an"
               className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary/80 transition-colors group"
@@ -360,67 +222,10 @@ const Home = () => {
           )}
         </section>
 
-        {/* ==================== 3. KỸ NĂNG & CÔNG NGHỆ (TECH STACK) ==================== */}
-        <section className="mb-[var(--site-section-gap)]">
-          <div className="text-center max-w-2xl mx-auto mb-5">
-            <div className="inline-flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-widest mb-2">
-              <Layers className="w-4 h-4" /> Năng Lực Kỹ Thuật
-            </div>
-            <h2 className="text-2xl sm:text-4xl font-bold text-white mb-4">Công Nghệ & Kỹ Năng</h2>
-            <p className="text-white/60 text-sm sm:text-base">
-              Các công nghệ và công cụ tôi thực sự làm chủ và ứng dụng hiệu quả trong các sản phẩm thực tế.
-            </p>
-          </div>
-
-          {/* Filter Category Tabs */}
-          <div className="flex flex-wrap justify-center gap-2 mb-10">
-            {techCategories.map((cat) => (
-              <button
-                key={cat.id}
-                onClick={() => setActiveTechCategory(cat.id)}
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
-                  activeTechCategory === cat.id
-                    ? 'bg-primary text-white shadow-lg shadow-primary/20'
-                    : 'bg-white/5 text-white/60 hover:bg-white/10 hover:text-white border border-white/5'
-                }`}
-              >
-                {cat.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Tech Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-            {filteredTech.map((tech, idx) => (
-              <motion.div
-                key={tech.name}
-                initial={{ opacity: 0, scale: 0.95 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.3, delay: idx * 0.05 }}
-                className="glass p-5 rounded-2xl border border-white/10 hover:border-primary/40 transition-all flex flex-col items-center text-center group"
-              >
-                <div className="p-3 rounded-xl bg-white/5 mb-3 group-hover:scale-110 transition-transform">
-                  {tech.icon}
-                </div>
-                <h4 className="font-bold text-white text-sm mb-1 group-hover:text-primary transition-colors">
-                  {tech.name}
-                </h4>
-                <span className="text-[11px] text-white/40 font-medium">{tech.level}</span>
-              </motion.div>
-            ))}
-          </div>
-        </section>
-
-        {/* ==================== 4. BLOG / BÀI VIẾT MỚI NHẤT ==================== */}
+        {/* Latest posts */}
         <section className="mb-[var(--site-page-gap)]">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-5 gap-3">
-            <div>
-              <div className="inline-flex items-center gap-2 text-secondary font-bold text-xs uppercase tracking-widest mb-2">
-                <BookOpen className="w-4 h-4" /> Chia sẻ kiến thức
-              </div>
-              <h2 className="text-2xl sm:text-4xl font-bold text-white">Bài Viết Mới Nhất</h2>
-            </div>
+            <h2 className="text-2xl font-bold text-white sm:text-4xl">Bài viết mới nhất</h2>
             <Link
               to="/blog"
               className="inline-flex items-center gap-2 text-sm font-semibold text-secondary hover:text-secondary/80 transition-colors group"
@@ -488,13 +293,6 @@ const Home = () => {
     </div>
   );
 };
-
-// Cloudflare Icon Helper
-const CloudflareIcon = ({ className }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-    <path d="M16.5 13c-.3 0-.5-.2-.5-.5s.2-.5.5-.5h.1c.3 0 .5.2.5.5s-.2.5-.5.5h-.1zm2.8-1.5c-.3 0-.5-.2-.5-.5s.2-.5.5-.5.5.2.5.5-.2.5-.5.5zm.9 1.5c-.3 0-.5-.2-.5-.5s.2-.5.5-.5.5.2.5.5-.2.5-.5.5zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm6.65 11.23c-.15.42-.48.74-.91.86-.4.11-1.92.11-2.24.11H8.5c-1.38 0-2.5-1.12-2.5-2.5 0-1.13.75-2.09 1.79-2.39.24-.76.92-1.31 1.76-1.31.62 0 1.17.3 1.52.77.44-.47 1.07-.77 1.77-.77 1.25 0 2.29.92 2.47 2.13.59.16 1.05.62 1.21 1.22.13.48.06 1.02-.17 1.48z" />
-  </svg>
-);
 
 export default Home;
 
