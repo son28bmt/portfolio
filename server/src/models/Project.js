@@ -34,6 +34,12 @@ const Project = sequelize.define('Project', {
     type: DataTypes.TEXT,
     allowNull: false,
   },
+  isFeatured: {
+    type: DataTypes.BOOLEAN,
+    field: 'is_featured',
+    allowNull: false,
+    defaultValue: false,
+  },
   seoTitle: {
     type: DataTypes.STRING(255),
     field: 'seo_title',

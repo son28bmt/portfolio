@@ -45,9 +45,9 @@ const Home = () => {
     const fetchData = async () => {
       // Projects
       try {
-        const { data } = await api.get('/projects', { params: { limit: 4 } });
+        const { data } = await api.get('/projects', { params: { featured: true, limit: 4 } });
         const items = Array.isArray(data.items) ? data.items : [];
-        setFeaturedProjects(items.map(normalizeProject));
+        setFeaturedProjects(items.filter((project) => project.isFeatured).map(normalizeProject));
       } catch (err) {
         console.error('Lỗi khi tải dự án tiêu biểu:', err);
       } finally {
@@ -113,7 +113,7 @@ const Home = () => {
         {/* Featured projects */}
         <section className="mb-[var(--site-section-gap)]">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-5 gap-3">
-            <h2 className="text-2xl font-bold text-white sm:text-4xl">Dự án nổi bật</h2>
+            <h2 className="text-2xl font-bold text-white sm:text-3xl">Dự án nổi bật</h2>
             <Link
               to="/du-an"
               className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary/80 transition-colors group"
@@ -124,13 +124,13 @@ const Home = () => {
           </div>
 
           {loadingProjects ? (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              {[1, 2].map((n) => (
-                <div key={n} className="glass rounded-2xl p-6 h-80 animate-pulse bg-white/5" />
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-busy="true">
+              {[1, 2, 3, 4].map((n) => (
+                <div key={n} className="glass h-52 animate-pulse rounded-xl bg-white/5" />
               ))}
             </div>
           ) : featuredProjects.length > 0 ? (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {featuredProjects.map((project, idx) => (
                 <motion.div
                   key={project.id || idx}
@@ -140,33 +140,32 @@ const Home = () => {
                   transition={{ duration: 0.4, delay: idx * 0.1 }}
                   className="glass rounded-2xl overflow-hidden border border-white/10 hover:border-primary/50 transition-all duration-300 flex flex-col group"
                 >
-                  <div className="relative h-52 sm:h-64 overflow-hidden bg-black/40">
+                  <div className="relative h-28 overflow-hidden bg-surface-2 sm:h-32">
                     <img
                       src={project.image}
                       alt={project.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      loading="lazy"
+                      className="h-full w-full object-contain"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-
-                    <div className="absolute top-4 left-4 flex flex-wrap gap-2">
+                    <div className="absolute left-2 top-2 flex flex-wrap gap-2">
                       <span className="px-3 py-1 rounded-full text-xs font-semibold bg-black/60 backdrop-blur-md border border-white/10 text-primary">
                         {project.category || 'Featured Project'}
                       </span>
                     </div>
                   </div>
 
-                  <div className="p-6 flex-1 flex flex-col justify-between">
+                  <div className="flex flex-1 flex-col justify-between p-3.5">
                     <div>
-                      <h3 className="text-xl font-bold text-white mb-2 group-hover:text-primary transition-colors">
+                      <h3 className="mb-1 line-clamp-2 break-words text-base font-bold text-white group-hover:text-primary">
                         {project.title}
                       </h3>
-                      <p className="text-sm text-white/60 line-clamp-2 mb-4">
+                      <p className="mb-2 line-clamp-2 break-words text-sm text-white/60">
                         {project.description || 'Dự án được xây dựng với công nghệ hiện đại, tối ưu trải nghiệm và hiệu năng cao.'}
                       </p>
 
                       {/* Tech Badges */}
-                      <div className="flex flex-wrap gap-2 mb-6">
-                        {project.tech?.slice(0, 4).map((tech, tIdx) => (
+                      <div className="mb-3 flex flex-wrap gap-1.5">
+                        {project.tech?.slice(0, 2).map((tech, tIdx) => (
                           <span
                             key={tIdx}
                             className="px-2.5 py-1 text-xs font-medium bg-white/5 border border-white/10 rounded-md text-white/80"
@@ -178,10 +177,10 @@ const Home = () => {
                     </div>
 
                     {/* Project Links */}
-                    <div className="flex items-center justify-between pt-4 border-t border-white/5">
+                    <div className="flex items-center justify-between border-t border-white/5 pt-2">
                       <Link
                         to={`/du-an/${project.slug || project.id}`}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
+                        className="inline-flex min-h-9 items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
                       >
                         Chi tiết dự án <ArrowRight className="w-3.5 h-3.5" />
                       </Link>

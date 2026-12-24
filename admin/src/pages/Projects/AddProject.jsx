@@ -46,6 +46,7 @@ const AddProject = () => {
   const [formData, setFormData] = useState({
     title: '',
     description: '',
+    isFeatured: false,
     seoTitle: '',
     seoDescription: '',
     ogImage: '',
@@ -235,6 +236,21 @@ const AddProject = () => {
               required
             />
           </div>
+          <label className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/5 p-3">
+            <input
+              type="checkbox"
+              checked={formData.isFeatured}
+              onChange={(event) => {
+                const isFeatured = event.target.checked;
+                setFormData((prev) => ({ ...prev, isFeatured }));
+              }}
+              className="mt-0.5 size-4 shrink-0 accent-primary"
+            />
+            <span className="text-sm">
+              <span className="block font-semibold">Hiện ở mục Dự án nổi bật</span>
+              <span className="text-white/60">Trang chủ hiển thị tối đa 4 dự án được chọn, ưu tiên dự án mới nhất.</span>
+            </span>
+          </label>
         </div>
 
         <div className="glass p-8 rounded-[32px] space-y-5">

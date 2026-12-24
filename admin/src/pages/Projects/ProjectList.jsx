@@ -152,6 +152,7 @@ const ProjectList = () => {
                       </div>
                       <div>
                         <p className="font-bold text-sm tracking-tight">{project.title}</p>
+                        {project.isFeatured && <span className="text-xs font-semibold text-primary">Nổi bật</span>}
                         <div className="flex gap-2 mt-1">
                           {project.github && <a href={project.github} target="_blank" className="text-white/20 hover:text-primary transition-colors"><ExternalLink className="w-3 h-3" /></a>}
                         </div>

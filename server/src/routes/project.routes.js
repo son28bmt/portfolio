@@ -142,6 +142,7 @@ const normalizeProjectPayload = (body = {}) => {
 
   return {
     ...body,
+    ...(Object.hasOwn(body, 'isFeatured') ? { isFeatured: body.isFeatured === true } : {}),
     tech,
     image: coverImage,
     images: mergedImages,
@@ -430,8 +431,11 @@ router.get('/', async (req, res) => {
     const limit = Math.max(1, Math.min(parseInt(req.query.limit, 10) || 10, 50));
     const offset = (page - 1) * limit;
     const category = readSingleQueryValue(req.query.category);
+    const where = {};
+    if (category && category.toLowerCase() !== 'all') where.category = category;
+    if (req.query.featured === 'true') where.isFeatured = true;
     const { count, rows } = await Project.findAndCountAll({
-      where: category && category.toLowerCase() !== 'all' ? { category } : {},
+      where,
       order: [['createdAt', 'DESC'], ['id', 'DESC']],
       limit,
       offset,
